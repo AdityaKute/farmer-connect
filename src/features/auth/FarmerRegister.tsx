@@ -237,7 +237,7 @@ export function FarmerRegister() {
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           {step > 0 && (
             <button className="secondary-btn" type="button" onClick={() => setStep(s => s - 1)}>
-              <Icon name="chevron" size={16} style={{ transform: 'rotate(180deg)' }}/> मागे
+              <span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="chevron" size={16}/></span> मागे
             </button>
           )}
           <button

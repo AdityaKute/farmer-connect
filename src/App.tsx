@@ -16,12 +16,21 @@ import { AgentHistory } from './features/agent/pages/AgentHistory'
 import { AgentProfile } from './features/agent/pages/AgentProfile'
 import { AdminDashboard } from './features/admin/pages/AdminDashboard'
 import { AdminManagement } from './features/admin/pages/AdminManagement'
+import { LanguageSelect } from './features/onboarding/LanguageSelect'
+import { FarmerRegister } from './features/auth/FarmerRegister'
+import { AgentRegister } from './features/auth/AgentRegister'
+import { AgentPending } from './features/auth/AgentPending'
+import { FarmerPolls } from './features/farmer/pages/FarmerPolls'
+import { FarmerFundraising } from './features/farmer/pages/FarmerFundraising'
 import { LocaleProvider } from './i18n/index.tsx'
 
 function RoleRoot() {
   const { role, isLoading } = useAuth()
   if (isLoading) return <div className="auth-loading">लोड होत आहे...</div>
-  if (!role) return <Navigate to="/login" replace />
+  if (!role) {
+    const langChosen = localStorage.getItem('farmer-connect-language-chosen')
+    return <Navigate to={langChosen ? '/login' : '/language'} replace />
+  }
   return <Navigate to={`/${role === 'agent' ? 'agent' : role}/dashboard`} replace />
 }
 
@@ -30,7 +39,11 @@ export default function App() {
     <LocaleProvider>
     <AuthProvider>
       <Routes>
+        <Route path="/language" element={<LanguageSelect/>}/>
         <Route path="/login" element={<LoginPage/>}/>
+        <Route path="/register/farmer" element={<FarmerRegister/>}/>
+        <Route path="/register/agent" element={<AgentRegister/>}/>
+        <Route path="/register/agent/pending" element={<AgentPending/>}/>
         <Route path="/" element={<RoleRoot/>}/>
 
         <Route element={<ProtectedRoute roles={['farmer']}/>}>
@@ -39,6 +52,8 @@ export default function App() {
             <Route path="/farmer/market" element={<FarmerMarket/>}/>
             <Route path="/farmer/updates" element={<FarmerUpdates/>}/>
             <Route path="/farmer/ai" element={<FarmerAi/>}/>
+            <Route path="/farmer/polls" element={<FarmerPolls/>}/>
+            <Route path="/farmer/fundraising" element={<FarmerFundraising/>}/>
             <Route path="/farmer/profile" element={<FarmerProfile/>}/>
           </Route>
         </Route>
