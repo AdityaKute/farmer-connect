@@ -13,11 +13,21 @@
   "loginTitle": "Farmer Sign In",
   "accountSuspendedTitle": "Account suspended",
   "suspendedReasonRoleRemoved": "Suspended because this account category was discontinued.",
-  "supportCallNow": "Call support",
-  "supportCallUnavailable": "Calling isn't available on this device. Copy the number below.",
+  "supportCallNow": "Call now",
+  "supportCallSemantics": "Call helpline",
+  "supportCallUnavailable": "Calling is unavailable on this device. Copy {phone}.",
+  "@supportCallUnavailable": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "copyNumber": "Copy number",
-  "supportPhoneDisplay": "+91 93263 85515",
-  "supportTitle": "Contact support",
+  "supportTitle": "Contact Us",
+  "needHelpTitle": "Need help?",
+  "needHelpSubtitle": "Support available 8am–8pm",
+  "contactUsLink": "Contact Us",
   "supportSubtitle": "Tell us what happened and our team will follow up.",
   "supportCategory": "Request type",
   "supportCategoryAccount": "Account",
@@ -152,5 +162,14 @@
   "unreadBadge": "New",
   "notFoundTitle": "Page not found",
   "notFoundDescription": "The page you requested is unavailable.",
-  "goHome": "Go to home"
+  "goHome": "Go to home",
+  "adminDashboardTitle": "Admin Overview",
+  "adminDbUp": "Database healthy",
+  "adminDbDown": "Database unavailable",
+  "adminTotalFarmers": "Registered farmers",
+  "adminPendingReports": "Pending reviews",
+  "adminApprovalsToday": "Approved today",
+  "adminActiveMarkets": "Active markets",
+  "adminTotalPolls": "Community polls",
+  "adminOpenManagement": "Open management tools"
 }

@@ -13,6 +13,7 @@ Third-party animation and shimmer packages (`shimmer`, `flutter_animate`, `lotti
 | `intl` | `0.20.3` | Date/number formatting & ARB codegen | BSD-3-Clause |
 | `cached_network_image` | `3.4.1` | Disk-cached update detail images (images only) | MIT |
 | `fl_chart` | `0.69.2` | 7d / 30d market price trend chart | MIT |
+| `url_launcher` | `6.3.3` | Native `tel:` helpline call launching from Support & Suspended banner | BSD-3-Clause |
 | `material_ui` | `1.11.1` | Material 3 widgets on Flutter 3.50+ without SDK deprecation warnings | BSD-3-Clause |
 | `cupertino_ui` | `1.1.7` | Cupertino localization delegate support for Marathi/English | BSD-3-Clause |
 | `flutter_lints` (dev) | `5.0.0` | Static analysis rules | BSD-3-Clause |

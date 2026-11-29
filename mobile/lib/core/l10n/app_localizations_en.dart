@@ -53,20 +53,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Suspended because this account category was discontinued.';
 
   @override
-  String get supportCallNow => 'Call support';
+  String get supportCallNow => 'Call now';
 
   @override
-  String get supportCallUnavailable =>
-      'Calling isn\'t available on this device. Copy the number below.';
+  String get supportCallSemantics => 'Call helpline';
+
+  @override
+  String supportCallUnavailable(String phone) {
+    return 'Calling is unavailable on this device. Copy $phone.';
+  }
 
   @override
   String get copyNumber => 'Copy number';
 
   @override
-  String get supportPhoneDisplay => '+91 93263 85515';
+  String get supportTitle => 'Contact Us';
 
   @override
-  String get supportTitle => 'Contact support';
+  String get needHelpTitle => 'Need help?';
+
+  @override
+  String get needHelpSubtitle => 'Support available 8am–8pm';
+
+  @override
+  String get contactUsLink => 'Contact Us';
 
   @override
   String get supportSubtitle =>
@@ -91,8 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportName => 'Your name';
 
   @override
-  String get supportNameInvalid =>
-      'Enter a name between 2 and 80 characters.';
+  String get supportNameInvalid => 'Enter a name between 2 and 80 characters.';
 
   @override
   String get supportMobile => 'Mobile number';
@@ -511,4 +520,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goHome => 'Go to home';
+
+  @override
+  String get adminDashboardTitle => 'Admin Overview';
+
+  @override
+  String get adminDbUp => 'Database healthy';
+
+  @override
+  String get adminDbDown => 'Database unavailable';
+
+  @override
+  String get adminTotalFarmers => 'Registered farmers';
+
+  @override
+  String get adminPendingReports => 'Pending reviews';
+
+  @override
+  String get adminApprovalsToday => 'Approved today';
+
+  @override
+  String get adminActiveMarkets => 'Active markets';
+
+  @override
+  String get adminTotalPolls => 'Community polls';
+
+  @override
+  String get adminOpenManagement => 'Open management tools';
 }

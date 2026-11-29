@@ -51,20 +51,30 @@ class AppLocalizationsMr extends AppLocalizations {
       'ही खाते श्रेणी बंद केल्यामुळे निलंबित करण्यात आले आहे.';
 
   @override
-  String get supportCallNow => 'सहाय्य केंद्राला कॉल करा';
+  String get supportCallNow => 'आत्ता कॉल करा';
 
   @override
-  String get supportCallUnavailable =>
-      'या उपकरणावर कॉल करता येत नाही. खालील क्रमांक कॉपी करा.';
+  String get supportCallSemantics => 'सहाय्य केंद्रावर कॉल करा';
+
+  @override
+  String supportCallUnavailable(String phone) {
+    return 'या उपकरणावर कॉल करता येत नाही. $phone कॉपी करा.';
+  }
 
   @override
   String get copyNumber => 'क्रमांक कॉपी करा';
 
   @override
-  String get supportPhoneDisplay => '+९१ ९३२६३ ८५५१५';
+  String get supportTitle => 'संपर्क साधा';
 
   @override
-  String get supportTitle => 'सहाय्य केंद्राशी संपर्क';
+  String get needHelpTitle => 'मदत हवी आहे?';
+
+  @override
+  String get needHelpSubtitle => 'सहाय्य सकाळी ८ ते रात्री ८';
+
+  @override
+  String get contactUsLink => 'संपर्क साधा';
 
   @override
   String get supportSubtitle =>
@@ -95,8 +105,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get supportMobile => 'मोबाईल क्रमांक';
 
   @override
-  String get supportMobileInvalid =>
-      '१० अंकी वैध भारतीय मोबाईल क्रमांक टाका.';
+  String get supportMobileInvalid => '१० अंकी वैध भारतीय मोबाईल क्रमांक टाका.';
 
   @override
   String get supportSubject => 'विषय';
@@ -503,4 +512,31 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get goHome => 'मुख्यपृष्ठावर जा';
+
+  @override
+  String get adminDashboardTitle => 'प्रशासन आढावा';
+
+  @override
+  String get adminDbUp => 'माहितीकोष कार्यरत';
+
+  @override
+  String get adminDbDown => 'माहितीकोष बंद';
+
+  @override
+  String get adminTotalFarmers => 'नोंदणीकृत शेतकरी';
+
+  @override
+  String get adminPendingReports => 'प्रलंबित तपासणी';
+
+  @override
+  String get adminApprovalsToday => 'आजची मंजुरी';
+
+  @override
+  String get adminActiveMarkets => 'सक्रिय बाजार';
+
+  @override
+  String get adminTotalPolls => 'शेतकरी मतदान';
+
+  @override
+  String get adminOpenManagement => 'प्रशासन साधने उघडा';
 }

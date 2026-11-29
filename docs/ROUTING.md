@@ -6,6 +6,8 @@ The router owns all route authorization and deep-link redirects.
 stateDiagram-v2
     [*] --> Language: first run / no language selected
     Language --> Login: choose Marathi or English
+    Login --> ContactUs: request support
+    ContactUs --> Login: return
     Login --> OTP: request OTP
     OTP --> Onboarding: verified farmer needs onboarding
     OTP --> FarmerHome: verified onboarded farmer
@@ -18,7 +20,8 @@ stateDiagram-v2
 ## Redirect rules
 
 - Before a language is selected, all routes except `/language` redirect there.
-- Without an authenticated farmer session, only `/language` and `/login` are reachable. Other paths redirect to `/login`.
+- Without an authenticated farmer session, `/language`, `/login`, and `/contact-us` are reachable. Other paths redirect to `/login`.
+- `/contact-us` is available to signed-in and signed-out users after language selection.
 - An authenticated farmer with pending registration or incomplete profile fields is routed to `/register`; deep links cannot skip onboarding.
 - An onboarded farmer is redirected from `/language`, `/login`, and `/register` to `/farmer/dashboard`.
 - A farmer opening an `/admin/*` path is redirected to the farmer dashboard.

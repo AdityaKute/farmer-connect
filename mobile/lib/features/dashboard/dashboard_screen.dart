@@ -15,6 +15,7 @@ import '../../shared/widgets/fc_buttons.dart';
 import '../../shared/widgets/fc_card.dart';
 import '../../shared/widgets/fc_skeleton.dart';
 import '../market/market_models.dart';
+import '../support/need_help_card.dart';
 import '../updates/updates_models.dart';
 import '../updates/updates_screen.dart';
 
@@ -507,6 +508,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ),
+        AppSpacing.gapMd,
+        const NeedHelpCard(),
       ],
     );
   }

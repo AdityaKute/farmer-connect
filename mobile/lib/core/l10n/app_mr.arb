@@ -13,11 +13,21 @@
   "loginTitle": "शेतकरी लॉगिन",
   "accountSuspendedTitle": "खाते निलंबित आहे",
   "suspendedReasonRoleRemoved": "ही खाते श्रेणी बंद केल्यामुळे निलंबित करण्यात आले आहे.",
-  "supportCallNow": "सहाय्य केंद्राला कॉल करा",
-  "supportCallUnavailable": "या उपकरणावर कॉल करता येत नाही. खालील क्रमांक कॉपी करा.",
+  "supportCallNow": "आत्ता कॉल करा",
+  "supportCallSemantics": "सहाय्य केंद्रावर कॉल करा",
+  "supportCallUnavailable": "या उपकरणावर कॉल करता येत नाही. {phone} कॉपी करा.",
+  "@supportCallUnavailable": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "copyNumber": "क्रमांक कॉपी करा",
-  "supportPhoneDisplay": "+९१ ९३२६३ ८५५१५",
-  "supportTitle": "सहाय्य केंद्राशी संपर्क",
+  "supportTitle": "संपर्क साधा",
+  "needHelpTitle": "मदत हवी आहे?",
+  "needHelpSubtitle": "सहाय्य सकाळी ८ ते रात्री ८",
+  "contactUsLink": "संपर्क साधा",
   "supportSubtitle": "तुमची अडचण सांगा; आमची टीम तुमच्याशी संपर्क साधेल.",
   "supportCategory": "विनंतीचा प्रकार",
   "supportCategoryAccount": "खाते",
@@ -221,5 +231,14 @@
   "unreadBadge": "नवीन",
   "notFoundTitle": "हे पृष्ठ सापडले नाही",
   "notFoundDescription": "तुम्ही मागितलेले पृष्ठ उपलब्ध नाही.",
-  "goHome": "मुख्यपृष्ठावर जा"
+  "goHome": "मुख्यपृष्ठावर जा",
+  "adminDashboardTitle": "प्रशासन आढावा",
+  "adminDbUp": "माहितीकोष कार्यरत",
+  "adminDbDown": "माहितीकोष बंद",
+  "adminTotalFarmers": "नोंदणीकृत शेतकरी",
+  "adminPendingReports": "प्रलंबित तपासणी",
+  "adminApprovalsToday": "आजची मंजुरी",
+  "adminActiveMarkets": "सक्रिय बाजार",
+  "adminTotalPolls": "शेतकरी मतदान",
+  "adminOpenManagement": "प्रशासन साधने उघडा"
 }

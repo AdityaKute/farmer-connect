@@ -1,34 +1,37 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../core/design/tokens.g.dart';
+import '../../core/config/support.dart';
+import '../../core/design/spacing.dart';
+import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/motion/reduced_motion_provider.dart';
 
 class CallAssistanceButton extends StatelessWidget {
   const CallAssistanceButton({super.key});
 
-  static const _supportPhone = '+919326385515';
-
   Future<void> _call(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    final isMarathi = AppSettingsScope.of(context).isMarathi;
+    final displayNumber = formatSupportPhoneDisplay(isMarathi: isMarathi);
+
+    bool launched = false;
     try {
-      if (await launchUrl(Uri(scheme: 'tel', path: _supportPhone)) ||
-          !context.mounted) {
-        return;
-      }
+      launched = await launchUrl(Uri(scheme: 'tel', path: SUPPORT_PHONE_E164));
     } on PlatformException {
-      if (!context.mounted) return;
+      launched = false;
     } on MissingPluginException {
-      if (!context.mounted) return;
+      launched = false;
     }
+    if (launched || !context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(l10n.supportCallUnavailable),
+        content: Text(l10n.supportCallUnavailable(displayNumber)),
         action: SnackBarAction(
           label: l10n.copyNumber,
           onPressed: () {
-            Clipboard.setData(const ClipboardData(text: _supportPhone));
+            Clipboard.setData(const ClipboardData(text: SUPPORT_PHONE_E164));
           },
         ),
       ),
@@ -38,32 +41,73 @@ class CallAssistanceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 12,
-      runSpacing: 8,
-      children: [
-        SizedBox(
-          height: AppSpacingTokens.minTouchTarget,
-          child: FilledButton.icon(
-            onPressed: () => _call(context),
-            icon: const Icon(
-              Icons.call_outlined,
-              color: AppColorTokens.amber,
-            ),
-            label: Text(l10n.supportCallNow),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColorTokens.green800,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(48, AppSpacingTokens.minTouchTarget),
-            ),
+    final isMarathi = AppSettingsScope.of(context).isMarathi;
+    final displayNumber = formatSupportPhoneDisplay(isMarathi: isMarathi);
+
+    final button = Semantics(
+      label: l10n.supportCallSemantics,
+      button: true,
+      child: FilledButton.icon(
+        key: const Key('call_assistance_button'),
+        onPressed: () => _call(context),
+        icon: const Icon(
+          Icons.phone,
+          color: Color(0xFFFFD700),
+          size: 22,
+        ),
+        label: Text(
+          l10n.supportCallNow,
+          style: AppTextStyles.title(context, color: Colors.white),
+        ),
+        style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xFF1E5E3A),
+          foregroundColor: Colors.white,
+          minimumSize: const Size(48, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
-        Text(
-          l10n.supportPhoneDisplay,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      ],
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isPhoneWidth = constraints.maxWidth < 520;
+        if (isPhoneWidth) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(width: double.infinity, child: button),
+              AppSpacing.gapXs,
+              Text(
+                displayNumber,
+                style: AppTextStyles.body(
+                  context,
+                  color: context.fcPrimaryDeep,
+                  weight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          );
+        }
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            button,
+            AppSpacing.gapMd,
+            Text(
+              displayNumber,
+              style: AppTextStyles.body(
+                context,
+                color: context.fcPrimaryDeep,
+                weight: FontWeight.w700,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

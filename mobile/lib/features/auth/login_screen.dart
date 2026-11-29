@@ -315,6 +315,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
+                          AppSpacing.gapSm,
+                          Align(
+                            alignment: Alignment.center,
+                            child: FcGhostButton(
+                              label: l10n.supportTitle,
+                              onPressed: () => context.push('/contact-us'),
+                            ),
+                          ),
                           AppSpacing.gapBase,
                         ],
                         if (!_otpStep) ...[
@@ -463,6 +471,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ],
                       ],
+                    ),
+                  ),
+                  AppSpacing.gapBase,
+                  Center(
+                    child: FcGhostButton(
+                      key: const Key('login_contact_button'),
+                      label: l10n.contactUsLink,
+                      onPressed: () => context.push('/contact'),
                     ),
                   ),
                 ],

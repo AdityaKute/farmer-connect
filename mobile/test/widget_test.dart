@@ -14,6 +14,7 @@ import 'package:farmer_connect/core/l10n/app_localizations.dart';
 import 'package:farmer_connect/core/l10n/fc_material_localizations.dart';
 import 'package:farmer_connect/core/motion/motion_tokens.dart';
 import 'package:farmer_connect/core/motion/reduced_motion_provider.dart';
+import 'package:farmer_connect/features/admin/admin_dashboard_screen.dart';
 import 'package:farmer_connect/features/auth/language_select_screen.dart';
 import 'package:farmer_connect/features/auth/login_screen.dart';
 import 'package:farmer_connect/features/auth/registration_screen.dart';
@@ -23,9 +24,11 @@ import 'package:farmer_connect/features/fundraising/campaign_detail_screen.dart'
 import 'package:farmer_connect/features/notifications/notifications_screen.dart';
 import 'package:farmer_connect/features/polls/polls_screen.dart';
 import 'package:farmer_connect/features/profile/profile_screen.dart';
+import 'package:farmer_connect/features/support/contact_us_screen.dart';
 import 'package:farmer_connect/main.dart';
 import 'package:farmer_connect/shared/animations/progress_bar.dart';
 import 'package:farmer_connect/shared/animations/skeleton_shimmer.dart';
+import 'package:farmer_connect/shared/widgets/call_assistance_button.dart';
 
 class _MockDioAdapter implements HttpClientAdapter {
   bool weatherConfigured = false;
@@ -34,6 +37,8 @@ class _MockDioAdapter implements HttpClientAdapter {
   bool registrationRequested = false;
   bool suspendOnRequest = false;
   bool suspendOnVerify = false;
+  bool supportTicketRequested = false;
+  Map<String, dynamic>? supportTicketPayload;
   String? updatedIrrigation;
 
   @override
@@ -86,6 +91,11 @@ class _MockDioAdapter implements HttpClientAdapter {
     } else if (path.contains('/api/auth/register')) {
       registrationRequested = true;
       body = {'token': 'test-token', 'user': {}};
+    } else if (path.contains('/api/support/tickets') && method == 'POST') {
+      supportTicketRequested = true;
+      supportTicketPayload = options.data as Map<String, dynamic>?;
+      statusCode = 201;
+      body = {'reference': 'FC-SUP-test'};
     } else if (path.contains('/api/farmer/dashboard')) {
       body = {
         'farmer': 'रामराव पाटील',
@@ -196,6 +206,15 @@ class _MockDioAdapter implements HttpClientAdapter {
         'district': 'Ahmednagar',
         'taluka': 'Rahuri',
         'irrigation': updatedIrrigation ?? 'ठिबक सिंचन',
+      };
+    } else if (path.contains('/api/admin/dashboard')) {
+      body = {
+        'totalFarmers': 42,
+        'pendingReports': 3,
+        'approvalsToday': 5,
+        'activeMarkets': 8,
+        'totalPolls': 2,
+        'databaseStatus': 'up',
       };
     } else if (path.contains('/api/farmer/polls')) {
       body = {
@@ -478,6 +497,44 @@ void main() {
 
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(DashboardScreen), findsNothing);
+  });
+
+  testWidgets('Logged-out users can submit a localized support request',
+      (tester) async {
+    AuthStore.instance.setSessionForTest(null);
+    AppSettingsController.instance.resetForTest(
+      locale: const Locale('mr'),
+      languageSelected: true,
+    );
+    final adapter = DioClient.instance.dio.httpClientAdapter as _MockDioAdapter;
+
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const FarmerConnectApp(initialLocation: '/contact-us'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('संपर्क साधा'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), 'रामराव पाटील');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      '९८७६५४३२१०',
+    );
+    await tester.enterText(find.byType(TextFormField).at(2), 'लॉगिन अडचण');
+    await tester.enterText(
+      find.byType(TextFormField).at(3),
+      'माझ्या खात्यात प्रवेश होत नाही.',
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -450));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('सहाय्य विनंती पाठवा'));
+    await tester.pumpAndSettle();
+
+    expect(adapter.supportTicketRequested, isTrue);
+    expect(adapter.supportTicketPayload?['category'], 'account');
+    expect(adapter.supportTicketPayload?['contact_mobile'], '9876543210');
+    expect(find.textContaining('FC-SUP-test'), findsOneWidget);
   });
 
   testWidgets('Incomplete farmer deep links redirect to onboarding', (
@@ -771,5 +828,104 @@ void main() {
     expect(find.text('Manual audit review'), findsOneWidget);
     expect(find.text('RAW_SERVER_INTERNAL_TEXT'), findsNothing);
     expect(find.byKey(const Key('otp_box_0')), findsNothing);
+  });
+
+  testWidgets('CallAssistanceButton renders localized label and support number', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrapTestApp(const CallAssistanceButton(), locale: const Locale('mr')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('आत्ता कॉल करा'), findsOneWidget);
+    expect(find.text('+९१ ९३२६३ ८५५१५'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _wrapTestApp(const CallAssistanceButton(), locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Call now'), findsOneWidget);
+    expect(find.text('+91 93263 85515'), findsOneWidget);
+  });
+
+  testWidgets('ContactUsScreen validates form fields and displays ticket reference dialog', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    AuthStore.instance.setSessionForTest(null);
+    await tester.pumpWidget(
+      _wrapTestApp(const ContactUsScreen(), locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+
+    // Invalid empty submit triggers validation errors cleanly
+    final submitBtn = find.byKey(const Key('contact_submit_button'));
+    await tester.drag(find.byType(ListView), const Offset(0, -450));
+    await tester.pumpAndSettle();
+    await tester.tap(submitBtn);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 and 80'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, 450));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('contact_name_field')),
+      'Ramesh Shinde',
+    );
+    await tester.enterText(
+      find.byKey(const Key('contact_mobile_field')),
+      '9876543210',
+    );
+    await tester.enterText(
+      find.byKey(const Key('contact_message_field')),
+      'Need help updating my taluka records cleanly.',
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -450));
+    await tester.pumpAndSettle();
+    await tester.tap(submitBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('FC-SUP-test'), findsOneWidget);
+  });
+
+  testWidgets('DashboardScreen and AdminDashboardScreen both show Need help card', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrapTestApp(const DashboardScreen(), locale: const Locale('mr')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('मदत हवी आहे?'), findsOneWidget);
+    expect(find.text('सहाय्य सकाळी ८ ते रात्री ८'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _wrapTestApp(const AdminDashboardScreen(), locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Need help?'), findsOneWidget);
+    expect(find.text('Support available 8am–8pm'), findsOneWidget);
+  });
+
+  testWidgets('LoginScreen Contact Us route is reachable without session', (
+    tester,
+  ) async {
+    AuthStore.instance.setSessionForTest(null);
+    AppSettingsController.instance.resetForTest(
+      locale: const Locale('en'),
+      reducedMotion: true,
+      languageSelected: true,
+    );
+    await tester.pumpWidget(
+      const FarmerConnectApp(initialLocation: '/login'),
+    );
+    await tester.pumpAndSettle();
+
+    final contactLink = find.byKey(const Key('login_contact_button'));
+    await tester.ensureVisible(contactLink);
+    await tester.tap(contactLink);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ContactUsScreen), findsOneWidget);
   });
 }

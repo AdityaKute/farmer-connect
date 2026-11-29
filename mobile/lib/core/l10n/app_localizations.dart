@@ -179,14 +179,20 @@ abstract class AppLocalizations {
   /// No description provided for @supportCallNow.
   ///
   /// In mr, this message translates to:
-  /// **'सहाय्य केंद्राला कॉल करा'**
+  /// **'आत्ता कॉल करा'**
   String get supportCallNow;
+
+  /// No description provided for @supportCallSemantics.
+  ///
+  /// In mr, this message translates to:
+  /// **'सहाय्य केंद्रावर कॉल करा'**
+  String get supportCallSemantics;
 
   /// No description provided for @supportCallUnavailable.
   ///
   /// In mr, this message translates to:
-  /// **'या उपकरणावर कॉल करता येत नाही. खालील क्रमांक कॉपी करा.'**
-  String get supportCallUnavailable;
+  /// **'या उपकरणावर कॉल करता येत नाही. {phone} कॉपी करा.'**
+  String supportCallUnavailable(String phone);
 
   /// No description provided for @copyNumber.
   ///
@@ -194,54 +200,154 @@ abstract class AppLocalizations {
   /// **'क्रमांक कॉपी करा'**
   String get copyNumber;
 
-  /// No description provided for @supportPhoneDisplay.
+  /// No description provided for @supportTitle.
   ///
   /// In mr, this message translates to:
-  /// **'+९१ ९३२६३ ८५५१५'**
-  String get supportPhoneDisplay;
-
+  /// **'संपर्क साधा'**
   String get supportTitle;
 
+  /// No description provided for @needHelpTitle.
+  ///
+  /// In mr, this message translates to:
+  /// **'मदत हवी आहे?'**
+  String get needHelpTitle;
+
+  /// No description provided for @needHelpSubtitle.
+  ///
+  /// In mr, this message translates to:
+  /// **'सहाय्य सकाळी ८ ते रात्री ८'**
+  String get needHelpSubtitle;
+
+  /// No description provided for @contactUsLink.
+  ///
+  /// In mr, this message translates to:
+  /// **'संपर्क साधा'**
+  String get contactUsLink;
+
+  /// No description provided for @supportSubtitle.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमची अडचण सांगा; आमची टीम तुमच्याशी संपर्क साधेल.'**
   String get supportSubtitle;
 
+  /// No description provided for @supportCategory.
+  ///
+  /// In mr, this message translates to:
+  /// **'विनंतीचा प्रकार'**
   String get supportCategory;
 
+  /// No description provided for @supportCategoryAccount.
+  ///
+  /// In mr, this message translates to:
+  /// **'खाते'**
   String get supportCategoryAccount;
 
+  /// No description provided for @supportCategoryPrices.
+  ///
+  /// In mr, this message translates to:
+  /// **'बाजारभाव'**
   String get supportCategoryPrices;
 
+  /// No description provided for @supportCategoryApp.
+  ///
+  /// In mr, this message translates to:
+  /// **'अॅपमधील अडचण'**
   String get supportCategoryApp;
 
+  /// No description provided for @supportCategoryOther.
+  ///
+  /// In mr, this message translates to:
+  /// **'इतर'**
   String get supportCategoryOther;
 
+  /// No description provided for @supportName.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमचे नाव'**
   String get supportName;
 
+  /// No description provided for @supportNameInvalid.
+  ///
+  /// In mr, this message translates to:
+  /// **'२ ते ८० अक्षरांतील नाव टाका.'**
   String get supportNameInvalid;
 
+  /// No description provided for @supportMobile.
+  ///
+  /// In mr, this message translates to:
+  /// **'मोबाईल क्रमांक'**
   String get supportMobile;
 
+  /// No description provided for @supportMobileInvalid.
+  ///
+  /// In mr, this message translates to:
+  /// **'१० अंकी वैध भारतीय मोबाईल क्रमांक टाका.'**
   String get supportMobileInvalid;
 
+  /// No description provided for @supportSubject.
+  ///
+  /// In mr, this message translates to:
+  /// **'विषय'**
   String get supportSubject;
 
+  /// No description provided for @supportSubjectInvalid.
+  ///
+  /// In mr, this message translates to:
+  /// **'१ ते ६० अक्षरांचा विषय टाका.'**
   String get supportSubjectInvalid;
 
+  /// No description provided for @supportMessage.
+  ///
+  /// In mr, this message translates to:
+  /// **'आम्ही कशी मदत करू शकतो?'**
   String get supportMessage;
 
+  /// No description provided for @supportMessageInvalid.
+  ///
+  /// In mr, this message translates to:
+  /// **'१० ते १,००० अक्षरांचा संदेश टाका.'**
   String get supportMessageInvalid;
 
+  /// No description provided for @supportSubmit.
+  ///
+  /// In mr, this message translates to:
+  /// **'सहाय्य विनंती पाठवा'**
   String get supportSubmit;
 
+  /// No description provided for @supportTicketSent.
+  ///
+  /// In mr, this message translates to:
+  /// **'विनंती पाठवली'**
   String get supportTicketSent;
 
+  /// No description provided for @supportReference.
+  ///
+  /// In mr, this message translates to:
+  /// **'संदर्भ क्रमांक'**
   String get supportReference;
 
+  /// No description provided for @supportRateLimited.
+  ///
+  /// In mr, this message translates to:
+  /// **'खूप विनंत्या झाल्या आहेत. कृपया एका तासाने पुन्हा प्रयत्न करा.'**
   String get supportRateLimited;
 
+  /// No description provided for @supportCallPrompt.
+  ///
+  /// In mr, this message translates to:
+  /// **'तातडीने मदत हवी आहे?'**
   String get supportCallPrompt;
 
+  /// No description provided for @backAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'मागे'**
   String get backAction;
 
+  /// No description provided for @closeAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'बंद करा'**
   String get closeAction;
 
   /// No description provided for @loginSubtitle.
@@ -927,6 +1033,60 @@ abstract class AppLocalizations {
   /// In mr, this message translates to:
   /// **'मुख्यपृष्ठावर जा'**
   String get goHome;
+
+  /// No description provided for @adminDashboardTitle.
+  ///
+  /// In mr, this message translates to:
+  /// **'प्रशासन आढावा'**
+  String get adminDashboardTitle;
+
+  /// No description provided for @adminDbUp.
+  ///
+  /// In mr, this message translates to:
+  /// **'माहितीकोष कार्यरत'**
+  String get adminDbUp;
+
+  /// No description provided for @adminDbDown.
+  ///
+  /// In mr, this message translates to:
+  /// **'माहितीकोष बंद'**
+  String get adminDbDown;
+
+  /// No description provided for @adminTotalFarmers.
+  ///
+  /// In mr, this message translates to:
+  /// **'नोंदणीकृत शेतकरी'**
+  String get adminTotalFarmers;
+
+  /// No description provided for @adminPendingReports.
+  ///
+  /// In mr, this message translates to:
+  /// **'प्रलंबित तपासणी'**
+  String get adminPendingReports;
+
+  /// No description provided for @adminApprovalsToday.
+  ///
+  /// In mr, this message translates to:
+  /// **'आजची मंजुरी'**
+  String get adminApprovalsToday;
+
+  /// No description provided for @adminActiveMarkets.
+  ///
+  /// In mr, this message translates to:
+  /// **'सक्रिय बाजार'**
+  String get adminActiveMarkets;
+
+  /// No description provided for @adminTotalPolls.
+  ///
+  /// In mr, this message translates to:
+  /// **'शेतकरी मतदान'**
+  String get adminTotalPolls;
+
+  /// No description provided for @adminOpenManagement.
+  ///
+  /// In mr, this message translates to:
+  /// **'प्रशासन साधने उघडा'**
+  String get adminOpenManagement;
 }
 
 class _AppLocalizationsDelegate
