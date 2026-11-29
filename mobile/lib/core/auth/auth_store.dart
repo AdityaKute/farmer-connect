@@ -124,12 +124,21 @@ class AuthStore extends ChangeNotifier {
   bool _restoring = true;
   bool _pendingRegistration = false;
   bool _onboardingWizardActive = false;
+  bool _sessionExpiredNotice = false;
 
   FarmerUser? get user => _user;
   bool get isAuthenticated => _user != null;
   bool get isRestoring => _restoring;
   bool get pendingRegistration => _pendingRegistration;
   bool get onboardingWizardActive => _onboardingWizardActive;
+  bool get sessionExpiredNotice => _sessionExpiredNotice;
+
+  void clearSessionExpiredNotice() {
+    if (_sessionExpiredNotice) {
+      _sessionExpiredNotice = false;
+      notifyListeners();
+    }
+  }
 
   void beginOnboardingWizard() {
     if (!_onboardingWizardActive) {
@@ -157,9 +166,11 @@ class AuthStore extends ChangeNotifier {
   }
 
   void _handleExpired() {
-    if (_user != null || _pendingRegistration) {
+    if (_user != null || _pendingRegistration || _onboardingWizardActive) {
       _user = null;
       _pendingRegistration = false;
+      _onboardingWizardActive = false;
+      _sessionExpiredNotice = true;
       notifyListeners();
     }
   }
@@ -179,7 +190,8 @@ class AuthStore extends ChangeNotifier {
           .get<Map<String, dynamic>>('/api/auth/me');
       if (res.data != null) {
         final loaded = FarmerUser.fromJson(res.data!);
-        if (!loaded.isFarmer) {
+        if ((!loaded.isFarmer && !loaded.isAdmin) ||
+            loaded.status == 'SUSPENDED') {
           await TokenStorage.instance.clear();
           _user = null;
         } else {
@@ -198,6 +210,7 @@ class AuthStore extends ChangeNotifier {
   }
 
   Future<String?> requestOtp(String mobile) async {
+    _sessionExpiredNotice = false;
     return DioClient.instance.guard(() async {
       final res = await DioClient.instance.dio.post<Map<String, dynamic>>(
         '/api/auth/otp/request',
@@ -208,18 +221,26 @@ class AuthStore extends ChangeNotifier {
   }
 
   Future<FarmerUser> verifyOtp(String mobile, String otp) async {
+    _sessionExpiredNotice = false;
     return DioClient.instance.guard(() async {
       final res = await DioClient.instance.dio.post<Map<String, dynamic>>(
         '/api/auth/otp/verify',
         data: {'mobile': mobile.trim(), 'otp': otp.trim()},
       );
       final data = res.data ?? <String, dynamic>{};
-      final role = (data['role'] ?? 'FARMER').toString().toUpperCase();
-      if (role == 'ADMIN') {
+      final verifiedUser = FarmerUser.fromJson(data);
+      if (verifiedUser.status == 'SUSPENDED') {
+        await TokenStorage.instance.clear();
         throw const ApiError(
-          code: 'WEB_ONLY_ADMIN',
-          message:
-              'Admin tools are available only on the Farmer Connect web portal.',
+          code: 'ACCOUNT_SUSPENDED',
+          message: 'Account suspended',
+          statusCode: 403,
+        );
+      }
+      if (!verifiedUser.isFarmer && !verifiedUser.isAdmin) {
+        throw const ApiError(
+          code: 'ROLE_REMOVED',
+          message: 'Role removed',
           statusCode: 403,
         );
       }
@@ -229,8 +250,8 @@ class AuthStore extends ChangeNotifier {
         accessToken: token,
         refreshToken: refresh,
       );
-      final verifiedUser = FarmerUser.fromJson(data);
-      final isNew = data['isNewUser'] == true || verifiedUser.needsOnboarding;
+      final isNew = verifiedUser.isFarmer &&
+          (data['isNewUser'] == true || verifiedUser.needsOnboarding);
       _user = verifiedUser;
       _pendingRegistration = isNew;
       notifyListeners();
@@ -331,13 +352,19 @@ class AuthStore extends ChangeNotifier {
     _user = null;
     _pendingRegistration = false;
     _onboardingWizardActive = false;
+    _sessionExpiredNotice = false;
     notifyListeners();
   }
 
-  void setSessionForTest(FarmerUser? user, {bool pendingRegistration = false}) {
+  void setSessionForTest(
+    FarmerUser? user, {
+    bool pendingRegistration = false,
+    bool sessionExpiredNotice = false,
+  }) {
     _user = user;
     _pendingRegistration = pendingRegistration;
     _onboardingWizardActive = false;
+    _sessionExpiredNotice = sessionExpiredNotice;
     _restoring = false;
     notifyListeners();
   }

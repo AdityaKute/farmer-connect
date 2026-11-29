@@ -15,6 +15,7 @@ import 'package:farmer_connect/core/l10n/fc_material_localizations.dart';
 import 'package:farmer_connect/core/motion/motion_tokens.dart';
 import 'package:farmer_connect/core/motion/reduced_motion_provider.dart';
 import 'package:farmer_connect/features/admin/admin_dashboard_screen.dart';
+import 'package:farmer_connect/features/admin/admin_management_screen.dart';
 import 'package:farmer_connect/features/auth/language_select_screen.dart';
 import 'package:farmer_connect/features/auth/login_screen.dart';
 import 'package:farmer_connect/features/dashboard/dashboard_screen.dart';
@@ -37,6 +38,7 @@ class _MockDioAdapter implements HttpClientAdapter {
   bool registrationRequested = false;
   bool suspendOnRequest = false;
   bool suspendOnVerify = false;
+  bool force401 = false;
   bool supportTicketRequested = false;
   bool failNextProfilePatch = false;
   Map<String, dynamic>? supportTicketPayload;
@@ -65,7 +67,10 @@ class _MockDioAdapter implements HttpClientAdapter {
     int statusCode = 200;
     final Object body;
 
-    if (path.contains('/api/auth/otp/request')) {
+    if (force401 && !path.contains('/api/auth/')) {
+      statusCode = 401;
+      body = {'code': 'UNAUTHORIZED', 'message': 'Expired'};
+    } else if (path.contains('/api/auth/otp/request')) {
       if (suspendOnRequest) {
         statusCode = 403;
         body = {
@@ -269,6 +274,21 @@ class _MockDioAdapter implements HttpClientAdapter {
         'activeMarkets': 8,
         'totalPolls': 2,
         'databaseStatus': 'up',
+      };
+    } else if (path.contains('/api/admin/reports')) {
+      body = {
+        'items': [
+          {
+            'id': 'rep-1',
+            'title': 'राहुरी बाजारभाव अहवाल',
+            'location': 'Ahmednagar',
+            'average_price': 4850,
+            'status': 'SUBMITTED',
+          }
+        ],
+        'page': 1,
+        'page_size': 15,
+        'total': 1,
       };
     } else if (path.contains('/api/farmer/polls')) {
       body = {
@@ -1145,5 +1165,166 @@ void main() {
     expect(find.text('+2.4%'), findsOneWidget);
     expect(find.text('Weather'), findsOneWidget);
     expect(find.text('सोयाबीन'), findsNothing);
+  });
+
+  testWidgets('Admin deep link to farmer route redirects to AdminDashboard', (
+    tester,
+  ) async {
+    AuthStore.instance.setSessionForTest(
+      const FarmerUser(
+        id: 'admin-1',
+        name: 'Admin',
+        mobile: '9876540001',
+        role: 'ADMIN',
+        status: 'ACTIVE',
+      ),
+    );
+    AppSettingsController.instance.resetForTest(
+      locale: const Locale('en'),
+      reducedMotion: true,
+      languageSelected: true,
+    );
+
+    await tester.pumpWidget(
+      const FarmerConnectApp(initialLocation: '/farmer/dashboard'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AdminDashboardScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsNothing);
+  });
+
+  testWidgets('Responsive AdminShell adapts between NavigationRail and mobile nav',
+      (tester) async {
+    AuthStore.instance.setSessionForTest(
+      const FarmerUser(
+        id: 'admin-1',
+        name: 'Admin',
+        mobile: '9876540001',
+        role: 'ADMIN',
+        status: 'ACTIVE',
+      ),
+    );
+    AppSettingsController.instance.resetForTest(
+      locale: const Locale('en'),
+      reducedMotion: true,
+      languageSelected: true,
+    );
+
+    await tester.binding.setSurfaceSize(const Size(1024, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const FarmerConnectApp(initialLocation: '/admin/dashboard'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('admin_nav_rail')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('admin_nav_rail')), findsNothing);
+    expect(find.byKey(const Key('admin_bottom_nav')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Android back from Admin tab returns cleanly to AdminDashboard', (
+    tester,
+  ) async {
+    AuthStore.instance.setSessionForTest(
+      const FarmerUser(
+        id: 'admin-1',
+        name: 'Admin',
+        mobile: '9876540001',
+        role: 'ADMIN',
+        status: 'ACTIVE',
+      ),
+    );
+    AppSettingsController.instance.resetForTest(
+      locale: const Locale('en'),
+      reducedMotion: true,
+      languageSelected: true,
+    );
+
+    await tester.pumpWidget(
+      const FarmerConnectApp(initialLocation: '/admin/reports'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AdminManagementScreen), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AdminDashboardScreen), findsOneWidget);
+  });
+
+  testWidgets('401 session expiry redirects to Login with localized notice', (
+    tester,
+  ) async {
+    final adapter = DioClient.instance.dio.httpClientAdapter as _MockDioAdapter;
+    adapter.force401 = true;
+
+    AppSettingsController.instance.resetForTest(
+      locale: const Locale('en'),
+      reducedMotion: true,
+      languageSelected: true,
+    );
+    await tester.pumpWidget(
+      const FarmerConnectApp(initialLocation: '/farmer/dashboard'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(
+      find.text('Your session expired. Please sign in again.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Unknown route renders localized Not-Found page returning Home', (
+    tester,
+  ) async {
+    AppSettingsController.instance.resetForTest(
+      locale: const Locale('en'),
+      reducedMotion: true,
+      languageSelected: true,
+    );
+    await tester.pumpWidget(
+      const FarmerConnectApp(initialLocation: '/does-not-exist'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Page not found'), findsOneWidget);
+    await tester.tap(find.text('Go to home'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DashboardScreen), findsOneWidget);
+  });
+
+  testWidgets('Logout clears session and blocks return to role dashboard', (
+    tester,
+  ) async {
+    AppSettingsController.instance.resetForTest(
+      locale: const Locale('en'),
+      reducedMotion: true,
+      languageSelected: true,
+    );
+    await tester.pumpWidget(
+      const FarmerConnectApp(initialLocation: '/farmer/dashboard'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DashboardScreen), findsOneWidget);
+
+    await tester.runAsync(() => AuthStore.instance.logout());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsNothing);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsNothing);
   });
 }

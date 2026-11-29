@@ -1,31 +1,27 @@
-# Authentication and routing
+# Flutter Navigation & Strict One-Way Routing (`mobile/`)
 
-The router owns all route authorization and deep-link redirects.
+All navigation is controlled by a single `GoRouter` `redirect` guard in `mobile/lib/app/router.dart` listening to `AuthStore` and `AppSettingsController`, paired with Android `PopScope` guards on `AppShell` and `AdminShell`.
 
-```mermaid
-stateDiagram-v2
-    [*] --> Language: first run / no language selected
-    Language --> Login: choose Marathi or English
-    Login --> ContactUs: request support
-    ContactUs --> Login: return
-    Login --> OTP: request OTP
-    OTP --> Onboarding: verified farmer needs onboarding
-    OTP --> FarmerHome: verified onboarded farmer
-    Onboarding --> FarmerHome: required profile fields saved
-    FarmerHome --> FarmerScreens: navigate within farmer role
-    FarmerScreens --> FarmerHome: Android back from a tab
-    FarmerHome --> Login: logout or expired session
+## State Machine & Guards
+
+```
+[No language] ──> /language
+   │ (language selected)
+   ▼
+[No session]  ──> /login  ◄──────────────────────────────────────────┐
+   │                 │ (403 ACCOUNT_SUSPENDED)                       │
+   │                 ▼                                               │
+   │          [Suspended Banner + Call CTA]                          │
+   │ (OTP verified / session restored)                               │ (Logout or 401 session expired)
+   ├──(role == FARMER & onboarding_completed == false)──> /onboarding│
+   │                                                          │      │
+   ├──(role == FARMER & onboarded)───────────────────> /farmer/* ────┤
+   │                                                                 │
+   └──(role == ADMIN)────────────────────────────────> /admin/*  ────┘
 ```
 
-## Redirect rules
-
-- Before a language is selected, all routes except `/language` redirect there.
-- Without an authenticated farmer session, `/language`, `/login`, and `/contact` are reachable. Other paths redirect to `/login`.
-- `/contact` (also available as `/contact-us`) is reachable by signed-in and signed-out users after language selection.
-- An authenticated farmer with pending registration or incomplete profile fields is routed to `/register`; deep links cannot skip onboarding.
-- An onboarded farmer is redirected from `/language`, `/login`, and `/register` to `/farmer/dashboard`.
-- A farmer opening an `/admin/*` path is redirected to the farmer dashboard.
-- Unknown paths show a localized not-found page with a button back to the farmer home or login.
-- Session expiry clears the auth store; the router then redirects protected routes to login.
-
-Onboarding completion is read from the server's `onboarding_completed` field when present. Until that field is available, the client treats missing required profile data or a generated `User <suffix>` name as incomplete.
+1. **Public Exceptions**: `/contact` and `/contact-us` are always reachable (even unauthenticated or before/after suspension).
+2. **One-Way Transitions**: Once authenticated and onboarded, `/language`, `/login`, `/register`, and `/onboarding` redirect strictly forward to `/farmer/dashboard` or `/admin/dashboard`.
+3. **Role Isolation**: `FARMER` requests to `/admin/*` redirect to `/farmer/dashboard`; `ADMIN` requests to `/farmer/*` redirect to `/admin/dashboard`.
+4. **401 Session Expiry**: `DioClient` clears `TokenStorage` on unrefreshable `401` and notifies `AuthStore._handleExpired()`, which sets `sessionExpiredNotice = true` and redirects to `/login` with the localized `"Your session expired. Please sign in again."` notice.
+5. **Android Back (`PopScope`)**: Back from `/farmer/dashboard` or `/admin/dashboard` exits cleanly; back from secondary tabs returns to role home (`/farmer/dashboard` or `/admin/dashboard`). Unknown URLs render `errorBuilder` with a localized Not-Found page and Go Home button.

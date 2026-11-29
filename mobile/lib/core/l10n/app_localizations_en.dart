@@ -151,7 +151,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter your 10-digit mobile number to receive a one-time passcode.';
 
   @override
-  String get mobileLabel => 'Mobile Number';
+  String get mobileLabel => 'Mobile';
 
   @override
   String get mobileHint => '9876543210';
@@ -666,6 +666,191 @@ class AppLocalizationsEn extends AppLocalizations {
   String rupeesAmount(String amount) {
     return '₹$amount';
   }
+
+  @override
+  String get sessionExpiredNotice =>
+      'Your session expired. Please sign in again.';
+
+  @override
+  String get adminPortalLabel => 'Admin Portal';
+
+  @override
+  String get adminNavDashboard => 'Overview';
+
+  @override
+  String get adminNavUsers => 'Users';
+
+  @override
+  String get adminNavReports => 'Reports';
+
+  @override
+  String get adminNavMarkets => 'Markets';
+
+  @override
+  String get adminNavContent => 'Content';
+
+  @override
+  String get adminNavSettings => 'Settings';
+
+  @override
+  String get adminSearchUsers => 'Search name or mobile...';
+
+  @override
+  String get adminAllStatus => 'All Status';
+
+  @override
+  String get adminStatusActive => 'Active';
+
+  @override
+  String get adminStatusSuspended => 'Suspended';
+
+  @override
+  String get adminStatusSubmitted => 'Submitted';
+
+  @override
+  String get adminStatusApproved => 'Approved';
+
+  @override
+  String get adminStatusRejected => 'Rejected';
+
+  @override
+  String get adminSuspendAction => 'Suspend';
+
+  @override
+  String get adminActivateAction => 'Activate';
+
+  @override
+  String get adminApproveAction => 'Approve';
+
+  @override
+  String get adminRejectAction => 'Reject';
+
+  @override
+  String get adminRejectReasonTitle => 'Rejection Reason';
+
+  @override
+  String get adminRejectReasonHint => 'Enter reason (required)';
+
+  @override
+  String get adminAddMarketPrice => 'Add Rate';
+
+  @override
+  String get adminEditMarketPrice => 'Edit Rate';
+
+  @override
+  String get adminCropMrLabel => 'Crop (Marathi)';
+
+  @override
+  String get adminCropEnLabel => 'Crop (English)';
+
+  @override
+  String get adminMarketNameLabel => 'APMC Market';
+
+  @override
+  String get adminMinPriceLabel => 'Min Price';
+
+  @override
+  String get adminAvgPriceLabel => 'Avg Price';
+
+  @override
+  String get adminMaxPriceLabel => 'Max Price';
+
+  @override
+  String get adminPriceOrderError =>
+      'Enter valid positive rates with Min <= Avg <= Max.';
+
+  @override
+  String get adminDeleteAction => 'Delete';
+
+  @override
+  String get adminEditAction => 'Edit';
+
+  @override
+  String get adminAddAnnouncement => 'New Notice';
+
+  @override
+  String get adminEditAnnouncement => 'Edit Notice';
+
+  @override
+  String get adminTitleLabel => 'Title';
+
+  @override
+  String get adminCategoryLabel => 'Category';
+
+  @override
+  String get adminLocationLabel => 'Location';
+
+  @override
+  String get adminSummaryLabel => 'Summary';
+
+  @override
+  String get adminUrgentToggle => 'Urgent Advisory';
+
+  @override
+  String get adminPublishToggle => 'Publish Immediately';
+
+  @override
+  String get adminPublishAction => 'Publish';
+
+  @override
+  String get adminUnpublishAction => 'Unpublish';
+
+  @override
+  String get adminPollsHeading => 'Polls Management';
+
+  @override
+  String get adminNewPoll => 'New Poll';
+
+  @override
+  String get adminPollQuestion => 'Poll Question';
+
+  @override
+  String get adminPollOptionsHint => 'Options (one per line, min 2)';
+
+  @override
+  String get adminClosePoll => 'Close Poll';
+
+  @override
+  String get adminReopenPoll => 'Reopen';
+
+  @override
+  String get adminMaintenanceMode => 'Maintenance Mode';
+
+  @override
+  String get adminOtpExpiry => 'OTP Expiry (Minutes)';
+
+  @override
+  String get adminSupportHours => 'Support Hours';
+
+  @override
+  String get adminMaxUpload => 'Max Upload (MB)';
+
+  @override
+  String get adminSaveSettings => 'Save Settings';
+
+  @override
+  String get adminActionSuccess => 'Updated successfully.';
+
+  @override
+  String get adminExportCsv => 'Export CSV';
+
+  @override
+  String get adminRecentQueue => 'Recent Reports';
+
+  @override
+  String get adminWeeklyActivity => '7-Day Activity';
+
+  @override
+  String get createAction => 'Create';
+
+  @override
+  String get viewAction => 'View';
+
+  @override
+  String get reasonLabel => 'Reason';
+
+  @override
+  String get statusLabel => 'Status';
 
   @override
   String percentLabel(String pct) {

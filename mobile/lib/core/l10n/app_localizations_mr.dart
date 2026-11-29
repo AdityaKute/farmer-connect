@@ -145,7 +145,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get loginSubtitle => 'तुमचा १०-अंकी मोबाईल क्रमांक टाकून ओटीपी मिळवा.';
 
   @override
-  String get mobileLabel => 'मोबाईल क्रमांक';
+  String get mobileLabel => 'मोबाईल';
 
   @override
   String get mobileHint => '९८७६५४३२१०';
@@ -658,6 +658,191 @@ class AppLocalizationsMr extends AppLocalizations {
   String rupeesAmount(String amount) {
     return '₹$amount';
   }
+
+  @override
+  String get sessionExpiredNotice =>
+      'तुमचे सत्र संपले आहे. कृपया पुन्हा लॉगिन करा.';
+
+  @override
+  String get adminPortalLabel => 'प्रशासन कक्ष';
+
+  @override
+  String get adminNavDashboard => 'आढावा';
+
+  @override
+  String get adminNavUsers => 'शेतकरी';
+
+  @override
+  String get adminNavReports => 'अहवाल';
+
+  @override
+  String get adminNavMarkets => 'बाजारभाव';
+
+  @override
+  String get adminNavContent => 'घोषणा';
+
+  @override
+  String get adminNavSettings => 'सेटिंग्ज';
+
+  @override
+  String get adminSearchUsers => 'नाव किंवा मोबाईल शोधा...';
+
+  @override
+  String get adminAllStatus => 'सर्व स्थिती';
+
+  @override
+  String get adminStatusActive => 'सक्रिय';
+
+  @override
+  String get adminStatusSuspended => 'निलंबित';
+
+  @override
+  String get adminStatusSubmitted => 'प्रलंबित';
+
+  @override
+  String get adminStatusApproved => 'मंजूर';
+
+  @override
+  String get adminStatusRejected => 'नाकारलेले';
+
+  @override
+  String get adminSuspendAction => 'निलंबित करा';
+
+  @override
+  String get adminActivateAction => 'सक्रिय करा';
+
+  @override
+  String get adminApproveAction => 'मंजूर करा';
+
+  @override
+  String get adminRejectAction => 'नाकारा';
+
+  @override
+  String get adminRejectReasonTitle => 'नाकारण्याचे कारण';
+
+  @override
+  String get adminRejectReasonHint => 'कारण नमूद करा (आवश्यक)';
+
+  @override
+  String get adminAddMarketPrice => 'नवीन दर';
+
+  @override
+  String get adminEditMarketPrice => 'दर संपादन';
+
+  @override
+  String get adminCropMrLabel => 'पीक (मराठी)';
+
+  @override
+  String get adminCropEnLabel => 'पीक (मराठी व इतर)';
+
+  @override
+  String get adminMarketNameLabel => 'APMC बाजार नाव';
+
+  @override
+  String get adminMinPriceLabel => 'किमान दर';
+
+  @override
+  String get adminAvgPriceLabel => 'सरासरी दर';
+
+  @override
+  String get adminMaxPriceLabel => 'कमाल दर';
+
+  @override
+  String get adminPriceOrderError =>
+      'किमान <= सरासरी <= कमाल असे योग्य दर टाका.';
+
+  @override
+  String get adminDeleteAction => 'हटवा';
+
+  @override
+  String get adminEditAction => 'संपादित करा';
+
+  @override
+  String get adminAddAnnouncement => 'नवीन घोषणा';
+
+  @override
+  String get adminEditAnnouncement => 'घोषणा संपादन';
+
+  @override
+  String get adminTitleLabel => 'शीर्षक';
+
+  @override
+  String get adminCategoryLabel => 'वर्ग';
+
+  @override
+  String get adminLocationLabel => 'ठिकाण';
+
+  @override
+  String get adminSummaryLabel => 'तपशील';
+
+  @override
+  String get adminUrgentToggle => 'तातडीची सूचना';
+
+  @override
+  String get adminPublishToggle => 'लगेच प्रकाशित करा';
+
+  @override
+  String get adminPublishAction => 'प्रकाशित करा';
+
+  @override
+  String get adminUnpublishAction => 'अप्रकाशित करा';
+
+  @override
+  String get adminPollsHeading => 'मतदान व्यवस्थापन';
+
+  @override
+  String get adminNewPoll => 'नवीन मतदान';
+
+  @override
+  String get adminPollQuestion => 'मतदान प्रश्न';
+
+  @override
+  String get adminPollOptionsHint => 'पर्याय (प्रत्येक ओळीवर एक, किमान २)';
+
+  @override
+  String get adminClosePoll => 'मतदान बंद करा';
+
+  @override
+  String get adminReopenPoll => 'पुन्हा सुरू करा';
+
+  @override
+  String get adminMaintenanceMode => 'मेंटेनन्स मोड';
+
+  @override
+  String get adminOtpExpiry => 'OTP मुदत (मिनिटे)';
+
+  @override
+  String get adminSupportHours => 'मदत केंद्र वेळ';
+
+  @override
+  String get adminMaxUpload => 'कमाल आकार (मेगाबाइट)';
+
+  @override
+  String get adminSaveSettings => 'सेटिंग्ज जतन करा';
+
+  @override
+  String get adminActionSuccess => 'माहिती यशस्वीरीत्या अद्ययावत झाली.';
+
+  @override
+  String get adminExportCsv => 'अहवाल तक्ता डाउनलोड करा';
+
+  @override
+  String get adminRecentQueue => 'अलीकडील अहवाल रांग';
+
+  @override
+  String get adminWeeklyActivity => 'मागील ७ दिवसांची नोंदणी';
+
+  @override
+  String get createAction => 'तयार करा';
+
+  @override
+  String get viewAction => 'पहा';
+
+  @override
+  String get reasonLabel => 'कारण';
+
+  @override
+  String get statusLabel => 'स्थिती';
 
   @override
   String percentLabel(String pct) {

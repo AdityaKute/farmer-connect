@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobileLabel.
   ///
   /// In mr, this message translates to:
-  /// **'मोबाईल क्रमांक'**
+  /// **'मोबाईल'**
   String get mobileLabel;
 
   /// No description provided for @mobileHint.
@@ -1297,6 +1297,372 @@ abstract class AppLocalizations {
   /// In mr, this message translates to:
   /// **'₹{amount}'**
   String rupeesAmount(String amount);
+
+  /// No description provided for @sessionExpiredNotice.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमचे सत्र संपले आहे. कृपया पुन्हा लॉगिन करा.'**
+  String get sessionExpiredNotice;
+
+  /// No description provided for @adminPortalLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'प्रशासन कक्ष'**
+  String get adminPortalLabel;
+
+  /// No description provided for @adminNavDashboard.
+  ///
+  /// In mr, this message translates to:
+  /// **'आढावा'**
+  String get adminNavDashboard;
+
+  /// No description provided for @adminNavUsers.
+  ///
+  /// In mr, this message translates to:
+  /// **'शेतकरी'**
+  String get adminNavUsers;
+
+  /// No description provided for @adminNavReports.
+  ///
+  /// In mr, this message translates to:
+  /// **'अहवाल'**
+  String get adminNavReports;
+
+  /// No description provided for @adminNavMarkets.
+  ///
+  /// In mr, this message translates to:
+  /// **'बाजारभाव'**
+  String get adminNavMarkets;
+
+  /// No description provided for @adminNavContent.
+  ///
+  /// In mr, this message translates to:
+  /// **'घोषणा'**
+  String get adminNavContent;
+
+  /// No description provided for @adminNavSettings.
+  ///
+  /// In mr, this message translates to:
+  /// **'सेटिंग्ज'**
+  String get adminNavSettings;
+
+  /// No description provided for @adminSearchUsers.
+  ///
+  /// In mr, this message translates to:
+  /// **'नाव किंवा मोबाईल शोधा...'**
+  String get adminSearchUsers;
+
+  /// No description provided for @adminAllStatus.
+  ///
+  /// In mr, this message translates to:
+  /// **'सर्व स्थिती'**
+  String get adminAllStatus;
+
+  /// No description provided for @adminStatusActive.
+  ///
+  /// In mr, this message translates to:
+  /// **'सक्रिय'**
+  String get adminStatusActive;
+
+  /// No description provided for @adminStatusSuspended.
+  ///
+  /// In mr, this message translates to:
+  /// **'निलंबित'**
+  String get adminStatusSuspended;
+
+  /// No description provided for @adminStatusSubmitted.
+  ///
+  /// In mr, this message translates to:
+  /// **'प्रलंबित'**
+  String get adminStatusSubmitted;
+
+  /// No description provided for @adminStatusApproved.
+  ///
+  /// In mr, this message translates to:
+  /// **'मंजूर'**
+  String get adminStatusApproved;
+
+  /// No description provided for @adminStatusRejected.
+  ///
+  /// In mr, this message translates to:
+  /// **'नाकारलेले'**
+  String get adminStatusRejected;
+
+  /// No description provided for @adminSuspendAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'निलंबित करा'**
+  String get adminSuspendAction;
+
+  /// No description provided for @adminActivateAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'सक्रिय करा'**
+  String get adminActivateAction;
+
+  /// No description provided for @adminApproveAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'मंजूर करा'**
+  String get adminApproveAction;
+
+  /// No description provided for @adminRejectAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'नाकारा'**
+  String get adminRejectAction;
+
+  /// No description provided for @adminRejectReasonTitle.
+  ///
+  /// In mr, this message translates to:
+  /// **'नाकारण्याचे कारण'**
+  String get adminRejectReasonTitle;
+
+  /// No description provided for @adminRejectReasonHint.
+  ///
+  /// In mr, this message translates to:
+  /// **'कारण नमूद करा (आवश्यक)'**
+  String get adminRejectReasonHint;
+
+  /// No description provided for @adminAddMarketPrice.
+  ///
+  /// In mr, this message translates to:
+  /// **'नवीन दर'**
+  String get adminAddMarketPrice;
+
+  /// No description provided for @adminEditMarketPrice.
+  ///
+  /// In mr, this message translates to:
+  /// **'दर संपादन'**
+  String get adminEditMarketPrice;
+
+  /// No description provided for @adminCropMrLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'पीक (मराठी)'**
+  String get adminCropMrLabel;
+
+  /// No description provided for @adminCropEnLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'पीक (मराठी व इतर)'**
+  String get adminCropEnLabel;
+
+  /// No description provided for @adminMarketNameLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'APMC बाजार नाव'**
+  String get adminMarketNameLabel;
+
+  /// No description provided for @adminMinPriceLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'किमान दर'**
+  String get adminMinPriceLabel;
+
+  /// No description provided for @adminAvgPriceLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'सरासरी दर'**
+  String get adminAvgPriceLabel;
+
+  /// No description provided for @adminMaxPriceLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'कमाल दर'**
+  String get adminMaxPriceLabel;
+
+  /// No description provided for @adminPriceOrderError.
+  ///
+  /// In mr, this message translates to:
+  /// **'किमान <= सरासरी <= कमाल असे योग्य दर टाका.'**
+  String get adminPriceOrderError;
+
+  /// No description provided for @adminDeleteAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'हटवा'**
+  String get adminDeleteAction;
+
+  /// No description provided for @adminEditAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'संपादित करा'**
+  String get adminEditAction;
+
+  /// No description provided for @adminAddAnnouncement.
+  ///
+  /// In mr, this message translates to:
+  /// **'नवीन घोषणा'**
+  String get adminAddAnnouncement;
+
+  /// No description provided for @adminEditAnnouncement.
+  ///
+  /// In mr, this message translates to:
+  /// **'घोषणा संपादन'**
+  String get adminEditAnnouncement;
+
+  /// No description provided for @adminTitleLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'शीर्षक'**
+  String get adminTitleLabel;
+
+  /// No description provided for @adminCategoryLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'वर्ग'**
+  String get adminCategoryLabel;
+
+  /// No description provided for @adminLocationLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'ठिकाण'**
+  String get adminLocationLabel;
+
+  /// No description provided for @adminSummaryLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'तपशील'**
+  String get adminSummaryLabel;
+
+  /// No description provided for @adminUrgentToggle.
+  ///
+  /// In mr, this message translates to:
+  /// **'तातडीची सूचना'**
+  String get adminUrgentToggle;
+
+  /// No description provided for @adminPublishToggle.
+  ///
+  /// In mr, this message translates to:
+  /// **'लगेच प्रकाशित करा'**
+  String get adminPublishToggle;
+
+  /// No description provided for @adminPublishAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'प्रकाशित करा'**
+  String get adminPublishAction;
+
+  /// No description provided for @adminUnpublishAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'अप्रकाशित करा'**
+  String get adminUnpublishAction;
+
+  /// No description provided for @adminPollsHeading.
+  ///
+  /// In mr, this message translates to:
+  /// **'मतदान व्यवस्थापन'**
+  String get adminPollsHeading;
+
+  /// No description provided for @adminNewPoll.
+  ///
+  /// In mr, this message translates to:
+  /// **'नवीन मतदान'**
+  String get adminNewPoll;
+
+  /// No description provided for @adminPollQuestion.
+  ///
+  /// In mr, this message translates to:
+  /// **'मतदान प्रश्न'**
+  String get adminPollQuestion;
+
+  /// No description provided for @adminPollOptionsHint.
+  ///
+  /// In mr, this message translates to:
+  /// **'पर्याय (प्रत्येक ओळीवर एक, किमान २)'**
+  String get adminPollOptionsHint;
+
+  /// No description provided for @adminClosePoll.
+  ///
+  /// In mr, this message translates to:
+  /// **'मतदान बंद करा'**
+  String get adminClosePoll;
+
+  /// No description provided for @adminReopenPoll.
+  ///
+  /// In mr, this message translates to:
+  /// **'पुन्हा सुरू करा'**
+  String get adminReopenPoll;
+
+  /// No description provided for @adminMaintenanceMode.
+  ///
+  /// In mr, this message translates to:
+  /// **'मेंटेनन्स मोड'**
+  String get adminMaintenanceMode;
+
+  /// No description provided for @adminOtpExpiry.
+  ///
+  /// In mr, this message translates to:
+  /// **'OTP मुदत (मिनिटे)'**
+  String get adminOtpExpiry;
+
+  /// No description provided for @adminSupportHours.
+  ///
+  /// In mr, this message translates to:
+  /// **'मदत केंद्र वेळ'**
+  String get adminSupportHours;
+
+  /// No description provided for @adminMaxUpload.
+  ///
+  /// In mr, this message translates to:
+  /// **'कमाल आकार (मेगाबाइट)'**
+  String get adminMaxUpload;
+
+  /// No description provided for @adminSaveSettings.
+  ///
+  /// In mr, this message translates to:
+  /// **'सेटिंग्ज जतन करा'**
+  String get adminSaveSettings;
+
+  /// No description provided for @adminActionSuccess.
+  ///
+  /// In mr, this message translates to:
+  /// **'माहिती यशस्वीरीत्या अद्ययावत झाली.'**
+  String get adminActionSuccess;
+
+  /// No description provided for @adminExportCsv.
+  ///
+  /// In mr, this message translates to:
+  /// **'अहवाल तक्ता डाउनलोड करा'**
+  String get adminExportCsv;
+
+  /// No description provided for @adminRecentQueue.
+  ///
+  /// In mr, this message translates to:
+  /// **'अलीकडील अहवाल रांग'**
+  String get adminRecentQueue;
+
+  /// No description provided for @adminWeeklyActivity.
+  ///
+  /// In mr, this message translates to:
+  /// **'मागील ७ दिवसांची नोंदणी'**
+  String get adminWeeklyActivity;
+
+  /// No description provided for @createAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'तयार करा'**
+  String get createAction;
+
+  /// No description provided for @viewAction.
+  ///
+  /// In mr, this message translates to:
+  /// **'पहा'**
+  String get viewAction;
+
+  /// No description provided for @reasonLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'कारण'**
+  String get reasonLabel;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'स्थिती'**
+  String get statusLabel;
 
   /// No description provided for @percentLabel.
   ///

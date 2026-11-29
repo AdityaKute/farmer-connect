@@ -4,6 +4,8 @@ import '../core/auth/auth_store.dart';
 import '../core/l10n/app_localizations.dart';
 import '../core/motion/page_transitions.dart';
 import '../core/motion/reduced_motion_provider.dart';
+import '../features/admin/admin_dashboard_screen.dart';
+import '../features/admin/admin_management_screen.dart';
 import '../features/auth/language_select_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
@@ -21,6 +23,7 @@ import '../features/support/contact_us_screen.dart';
 import '../features/updates/update_detail_screen.dart';
 import '../features/updates/updates_models.dart';
 import '../features/updates/updates_screen.dart';
+import 'admin_shell.dart';
 import 'app_shell.dart';
 
 GoRouter createAppRouter({
@@ -28,11 +31,20 @@ GoRouter createAppRouter({
   required AppSettingsController settings,
   String? initialLocation,
 }) {
+  final currentUser = auth.user;
+  final startLoc = initialLocation ??
+      (!auth.isAuthenticated || currentUser == null
+          ? (settings.languageSelected ? '/login' : '/language')
+          : (currentUser.isAdmin
+              ? '/admin/dashboard'
+              : ((auth.onboardingWizardActive ||
+                      auth.pendingRegistration ||
+                      currentUser.needsOnboarding)
+                  ? '/onboarding'
+                  : '/farmer/dashboard')));
+
   return GoRouter(
-    initialLocation: initialLocation ??
-        (auth.isAuthenticated
-            ? '/farmer/dashboard'
-            : (settings.languageSelected ? '/login' : '/language')),
+    initialLocation: startLoc,
     refreshListenable: Listenable.merge([auth, settings]),
     redirect: (context, state) {
       if (auth.isRestoring) return null;
@@ -40,18 +52,33 @@ GoRouter createAppRouter({
       final loc = state.matchedLocation;
       final user = auth.user;
 
+      if (loc == '/contact' || loc == '/contact-us') return null;
+
       if (!settings.languageSelected && loc != '/language') {
         return '/language';
       }
 
-      if (loc == '/contact' || loc == '/contact-us') return null;
-
-      if (!auth.isAuthenticated) {
+      if (!auth.isAuthenticated || user == null) {
         if (loc == '/language' || loc == '/login') return null;
         return '/login';
       }
 
-      if (user == null || !user.isFarmer) {
+      if (user.status == 'SUSPENDED') {
+        return loc == '/login' ? null : '/login';
+      }
+
+      if (user.isAdmin) {
+        if (loc == '/language' ||
+            loc == '/login' ||
+            loc == '/register' ||
+            loc == '/onboarding' ||
+            loc.startsWith('/farmer')) {
+          return '/admin/dashboard';
+        }
+        return null;
+      }
+
+      if (!user.isFarmer) {
         return loc == '/login' ? null : '/login';
       }
 
@@ -65,16 +92,19 @@ GoRouter createAppRouter({
       if (loc == '/login' ||
           loc == '/language' ||
           loc == '/register' ||
-          loc == '/onboarding') {
+          loc == '/onboarding' ||
+          loc.startsWith('/admin')) {
         return '/farmer/dashboard';
       }
-
-      if (loc.startsWith('/admin')) return '/farmer/dashboard';
 
       return null;
     },
     errorBuilder: (context, state) {
       final l10n = AppLocalizations.of(context);
+      final user = auth.user;
+      final homeTarget = user == null
+          ? '/login'
+          : (user.isAdmin ? '/admin/dashboard' : '/farmer/dashboard');
       return Scaffold(
         body: SafeArea(
           child: Center(
@@ -88,11 +118,7 @@ GoRouter createAppRouter({
                   Text(l10n.notFoundDescription),
                   const SizedBox(height: 20),
                   FilledButton(
-                    onPressed: () => context.go(
-                      auth.user?.isFarmer == true
-                          ? '/farmer/dashboard'
-                          : '/login',
-                    ),
+                    onPressed: () => context.go(homeTarget),
                     child: Text(l10n.goHome),
                   ),
                 ],
@@ -253,6 +279,62 @@ GoRouter createAppRouter({
           context: context,
           child: const NotificationsScreen(),
         ),
+      ),
+      ShellRoute(
+        builder: (context, state, child) => AdminShell(
+          currentLocation: state.matchedLocation,
+          child: child,
+        ),
+        routes: [
+          GoRoute(
+            path: '/admin/dashboard',
+            pageBuilder: (context, state) => buildFcTabPage(
+              key: state.pageKey,
+              context: context,
+              child: const AdminDashboardScreen(),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/reports',
+            pageBuilder: (context, state) => buildFcTabPage(
+              key: state.pageKey,
+              context: context,
+              child: const AdminManagementScreen(section: AdminSection.reports),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/users',
+            pageBuilder: (context, state) => buildFcTabPage(
+              key: state.pageKey,
+              context: context,
+              child: const AdminManagementScreen(section: AdminSection.users),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/markets',
+            pageBuilder: (context, state) => buildFcTabPage(
+              key: state.pageKey,
+              context: context,
+              child: const AdminManagementScreen(section: AdminSection.markets),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/content',
+            pageBuilder: (context, state) => buildFcTabPage(
+              key: state.pageKey,
+              context: context,
+              child: const AdminManagementScreen(section: AdminSection.content),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/settings',
+            pageBuilder: (context, state) => buildFcTabPage(
+              key: state.pageKey,
+              context: context,
+              child: const AdminManagementScreen(section: AdminSection.settings),
+            ),
+          ),
+        ],
       ),
     ],
   );

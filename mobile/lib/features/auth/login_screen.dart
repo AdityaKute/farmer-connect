@@ -219,7 +219,11 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final settings = AppSettingsScope.of(context);
+    final auth = AuthScope.of(context);
     final isMarathi = settings.isMarathi;
+    final bannerErrorText = auth.sessionExpiredNotice && _errorText == null
+        ? l10n.sessionExpiredNotice
+        : _errorText;
 
     return Scaffold(
       backgroundColor: context.fcBackground,
@@ -330,7 +334,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             alignment: Alignment.center,
                             child: FcGhostButton(
                               label: l10n.supportTitle,
-                              onPressed: () => context.push('/contact-us'),
+                              onPressed: () => context.push('/contact'),
                             ),
                           ),
                           AppSpacing.gapBase,
@@ -347,9 +351,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               LengthLimitingTextInputFormatter(10),
                             ],
                             prefixIcon: const Icon(Icons.phone_android_rounded),
-                            errorText: _errorText,
+                            errorText: bannerErrorText,
                             onChanged: (_) {
-                              if (_errorText != null || _suspended) {
+                              if (_errorText != null ||
+                                  _suspended ||
+                                  auth.sessionExpiredNotice) {
+                                auth.clearSessionExpiredNotice();
                                 setState(() {
                                   _errorText = null;
                                   _suspended = false;
