@@ -88,11 +88,19 @@ pub(crate) fn validate_profile(payload: &UpdateProfile) -> HashMap<String, Strin
     fields
 }
 
+pub const MARKET_RATE_COLS: &str = "id, crop, crop_en, COALESCE(NULLIF(name_mr, ''), crop) AS name_mr, COALESCE(NULLIF(name_en, ''), crop_en) AS name_en, COALESCE(NULLIF(market_name_mr, ''), market_name) AS market_name_mr, COALESCE(NULLIF(market_name_en, ''), market_name) AS market_name_en, district, taluka, market_name, unit, min_price, max_price, avg_price, change_pct, verified, updated_at";
+
+pub const UPDATE_COLS: &str = "id, category, COALESCE(NULLIF(category_en, ''), category) AS category_en, tone, title, COALESCE(NULLIF(name_mr, ''), title) AS name_mr, COALESCE(NULLIF(name_en, ''), title) AS name_en, summary, COALESCE(NULLIF(summary_en, ''), summary) AS summary_en, location, urgent, published, published_at";
+
 #[derive(Debug, Serialize, FromRow)]
 pub struct MarketRateRow {
     pub id: Uuid,
     pub crop: String,
     pub crop_en: String,
+    pub name_mr: String,
+    pub name_en: String,
+    pub market_name_mr: String,
+    pub market_name_en: String,
     pub district: String,
     pub taluka: String,
     pub market_name: String,
@@ -109,6 +117,8 @@ pub struct MarketRateRow {
 pub struct MarketDirectoryRow {
     pub id: i64,
     pub name: String,
+    pub name_mr: String,
+    pub name_en: String,
     pub location_id: Option<i64>,
     pub distance_km: Option<f64>,
     pub district: Option<String>,
@@ -119,9 +129,13 @@ pub struct MarketDirectoryRow {
 pub struct UpdateRow {
     pub id: Uuid,
     pub category: String,
+    pub category_en: String,
     pub tone: String,
     pub title: String,
+    pub name_mr: String,
+    pub name_en: String,
     pub summary: String,
+    pub summary_en: String,
     pub location: String,
     pub urgent: bool,
     pub published: bool,
@@ -212,27 +226,20 @@ pub async fn dashboard(State(state): State<Arc<AppState>>, auth: AuthUser) -> im
         .ok()
         .flatten();
 
-    let market_highlights = sqlx::query_as::<_, MarketRateRow>(
-        r#"SELECT id, crop, crop_en, district, taluka, market_name, unit,
-                  min_price, max_price, avg_price, change_pct, verified, updated_at
-           FROM market_rates
-           ORDER BY updated_at DESC
-           LIMIT 4"#,
-    )
-    .fetch_all(&state.db)
-    .await
-    .unwrap_or_default();
+    let market_sql =
+        format!("SELECT {MARKET_RATE_COLS} FROM market_rates ORDER BY updated_at DESC LIMIT 4");
+    let market_highlights = sqlx::query_as::<_, MarketRateRow>(&market_sql)
+        .fetch_all(&state.db)
+        .await
+        .unwrap_or_default();
 
-    let updates_preview = sqlx::query_as::<_, UpdateRow>(
-        r#"SELECT id, category, tone, title, summary, location, urgent, published, published_at
-           FROM updates
-           WHERE published = TRUE
-           ORDER BY urgent DESC, published_at DESC
-           LIMIT 3"#,
-    )
-    .fetch_all(&state.db)
-    .await
-    .unwrap_or_default();
+    let updates_sql = format!(
+        "SELECT {UPDATE_COLS} FROM updates WHERE published = TRUE ORDER BY urgent DESC, published_at DESC LIMIT 3"
+    );
+    let updates_preview = sqlx::query_as::<_, UpdateRow>(&updates_sql)
+        .fetch_all(&state.db)
+        .await
+        .unwrap_or_default();
 
     (
         StatusCode::OK,
@@ -251,7 +258,10 @@ pub async fn dashboard(State(state): State<Arc<AppState>>, auth: AuthUser) -> im
 /// GET /api/markets
 pub async fn list_markets_directory(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     let items = sqlx::query_as::<_, MarketDirectoryRow>(
-        r#"SELECT m.id, m.name, m.location_id, m.distance_km, l.district, l.taluka
+        r#"SELECT m.id, m.name,
+                  COALESCE(NULLIF(m.name_mr, ''), m.name) AS name_mr,
+                  COALESCE(NULLIF(m.name_en, ''), m.name) AS name_en,
+                  m.location_id, m.distance_km, l.district, l.taluka
            FROM markets m
            LEFT JOIN locations l ON l.id = m.location_id
            ORDER BY m.name ASC"#,
@@ -306,8 +316,8 @@ pub async fn market_rates(
 
     let total: i64 = sqlx::query_scalar(
         r#"SELECT COUNT(*) FROM market_rates
-           WHERE ($1::text IS NULL OR crop = $1 OR crop_en = $1)
-             AND ($2::text IS NULL OR LOWER(market_name) LIKE $2)
+           WHERE ($1::text IS NULL OR crop = $1 OR crop_en = $1 OR name_mr = $1 OR name_en = $1)
+             AND ($2::text IS NULL OR LOWER(market_name) LIKE $2 OR LOWER(COALESCE(market_name_en, '')) LIKE $2)
              AND ($3::text IS NULL OR district = $3)
              AND ($4::text IS NULL OR taluka = $4)
              AND ($5::timestamptz IS NULL OR updated_at >= $5)
@@ -323,30 +333,30 @@ pub async fn market_rates(
     .await
     .unwrap_or(0);
 
-    let items = sqlx::query_as::<_, MarketRateRow>(
-        r#"SELECT id, crop, crop_en, district, taluka, market_name, unit,
-                  min_price, max_price, avg_price, change_pct, verified, updated_at
+    let rates_sql = format!(
+        r#"SELECT {MARKET_RATE_COLS}
            FROM market_rates
-           WHERE ($1::text IS NULL OR crop = $1 OR crop_en = $1)
-             AND ($2::text IS NULL OR LOWER(market_name) LIKE $2)
+           WHERE ($1::text IS NULL OR crop = $1 OR crop_en = $1 OR name_mr = $1 OR name_en = $1)
+             AND ($2::text IS NULL OR LOWER(market_name) LIKE $2 OR LOWER(COALESCE(market_name_en, '')) LIKE $2)
              AND ($3::text IS NULL OR district = $3)
              AND ($4::text IS NULL OR taluka = $4)
              AND ($5::timestamptz IS NULL OR updated_at >= $5)
              AND ($6::timestamptz IS NULL OR updated_at <= $6)
            ORDER BY updated_at DESC
-           LIMIT $7 OFFSET $8"#,
-    )
-    .bind(&crop)
-    .bind(&market)
-    .bind(&district)
-    .bind(&taluka)
-    .bind(from_dt)
-    .bind(to_dt)
-    .bind(page_size)
-    .bind(offset)
-    .fetch_all(&state.db)
-    .await
-    .unwrap_or_default();
+           LIMIT $7 OFFSET $8"#
+    );
+    let items = sqlx::query_as::<_, MarketRateRow>(&rates_sql)
+        .bind(&crop)
+        .bind(&market)
+        .bind(&district)
+        .bind(&taluka)
+        .bind(from_dt)
+        .bind(to_dt)
+        .bind(page_size)
+        .bind(offset)
+        .fetch_all(&state.db)
+        .await
+        .unwrap_or_default();
 
     (
         StatusCode::OK,
@@ -392,38 +402,31 @@ async fn build_history_response(
     range: Option<String>,
 ) -> axum::response::Response {
     let rate = if let Some(rate_id) = id {
-        sqlx::query_as::<_, MarketRateRow>(
-            r#"SELECT id, crop, crop_en, district, taluka, market_name, unit,
-                      min_price, max_price, avg_price, change_pct, verified, updated_at
-               FROM market_rates WHERE id = $1"#,
-        )
-        .bind(rate_id)
-        .fetch_optional(&state.db)
-        .await
-        .ok()
-        .flatten()
+        let sql = format!("SELECT {MARKET_RATE_COLS} FROM market_rates WHERE id = $1");
+        sqlx::query_as::<_, MarketRateRow>(&sql)
+            .bind(rate_id)
+            .fetch_optional(&state.db)
+            .await
+            .ok()
+            .flatten()
     } else if let Some(c) = crop {
-        sqlx::query_as::<_, MarketRateRow>(
-            r#"SELECT id, crop, crop_en, district, taluka, market_name, unit,
-                      min_price, max_price, avg_price, change_pct, verified, updated_at
-               FROM market_rates WHERE crop = $1 OR crop_en = $1
-               ORDER BY updated_at DESC LIMIT 1"#,
-        )
-        .bind(c)
-        .fetch_optional(&state.db)
-        .await
-        .ok()
-        .flatten()
+        let sql = format!(
+            "SELECT {MARKET_RATE_COLS} FROM market_rates WHERE crop = $1 OR crop_en = $1 OR name_mr = $1 OR name_en = $1 ORDER BY updated_at DESC LIMIT 1"
+        );
+        sqlx::query_as::<_, MarketRateRow>(&sql)
+            .bind(c)
+            .fetch_optional(&state.db)
+            .await
+            .ok()
+            .flatten()
     } else {
-        sqlx::query_as::<_, MarketRateRow>(
-            r#"SELECT id, crop, crop_en, district, taluka, market_name, unit,
-                      min_price, max_price, avg_price, change_pct, verified, updated_at
-               FROM market_rates ORDER BY updated_at DESC LIMIT 1"#,
-        )
-        .fetch_optional(&state.db)
-        .await
-        .ok()
-        .flatten()
+        let sql =
+            format!("SELECT {MARKET_RATE_COLS} FROM market_rates ORDER BY updated_at DESC LIMIT 1");
+        sqlx::query_as::<_, MarketRateRow>(&sql)
+            .fetch_optional(&state.db)
+            .await
+            .ok()
+            .flatten()
     };
 
     let Some(rate) = rate else {
@@ -501,22 +504,23 @@ pub async fn updates(
     .await
     .unwrap_or(0);
 
-    let items = sqlx::query_as::<_, UpdateRow>(
-        r#"SELECT id, category, tone, title, summary, location, urgent, published, published_at
+    let updates_sql = format!(
+        r#"SELECT {UPDATE_COLS}
            FROM updates
            WHERE published = TRUE
-             AND ($1::text IS NULL OR category = $1)
-             AND ($2::text IS NULL OR LOWER(title || ' ' || summary) LIKE $2)
+             AND ($1::text IS NULL OR category = $1 OR category_en = $1)
+             AND ($2::text IS NULL OR LOWER(title || ' ' || summary || ' ' || COALESCE(name_en, '') || ' ' || COALESCE(summary_en, '')) LIKE $2)
            ORDER BY urgent DESC, published_at DESC
-           LIMIT $3 OFFSET $4"#,
-    )
-    .bind(&cat)
-    .bind(&query)
-    .bind(page_size)
-    .bind(offset)
-    .fetch_all(&state.db)
-    .await
-    .unwrap_or_default();
+           LIMIT $3 OFFSET $4"#
+    );
+    let items = sqlx::query_as::<_, UpdateRow>(&updates_sql)
+        .bind(&cat)
+        .bind(&query)
+        .bind(page_size)
+        .bind(offset)
+        .fetch_all(&state.db)
+        .await
+        .unwrap_or_default();
 
     (
         StatusCode::OK,
@@ -540,15 +544,14 @@ pub async fn update_detail(
         return err.into_response();
     }
 
-    let item = sqlx::query_as::<_, UpdateRow>(
-        r#"SELECT id, category, tone, title, summary, location, urgent, published, published_at
-           FROM updates WHERE id = $1 AND published = TRUE"#,
-    )
-    .bind(id)
-    .fetch_optional(&state.db)
-    .await
-    .ok()
-    .flatten();
+    let detail_sql =
+        format!("SELECT {UPDATE_COLS} FROM updates WHERE id = $1 AND published = TRUE");
+    let item = sqlx::query_as::<_, UpdateRow>(&detail_sql)
+        .bind(id)
+        .fetch_optional(&state.db)
+        .await
+        .ok()
+        .flatten();
 
     match item {
         Some(row) => (StatusCode::OK, Json(json!(row))).into_response(),
@@ -625,45 +628,6 @@ pub async fn update_profile(
             )
             .into_response()
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::validate_profile;
-    use crate::models::user::UpdateProfile;
-
-    #[test]
-    fn profile_is_complete_with_required_fields_and_supported_irrigation() {
-        let profile = UpdateProfile {
-            name: None,
-            full_name: Some("Farmer Name".into()),
-            district: Some("Ahmednagar".into()),
-            taluka: Some("Rahuri".into()),
-            village: Some("Village".into()),
-            crops: None,
-            land_acres: Some(4.5),
-            irrigation: Some("ठिबक सिंचन".into()),
-        };
-        assert!(validate_profile(&profile).is_empty());
-    }
-
-    #[test]
-    fn profile_rejects_out_of_range_land_and_unknown_irrigation() {
-        let profile = UpdateProfile {
-            name: None,
-            full_name: Some("A".into()),
-            district: None,
-            taluka: None,
-            village: None,
-            crops: None,
-            land_acres: Some(501.0),
-            irrigation: Some("unknown".into()),
-        };
-        let errors = validate_profile(&profile);
-        assert!(errors.contains_key("fullName"));
-        assert!(errors.contains_key("landAcres"));
-        assert!(errors.contains_key("irrigation"));
     }
 }
 
@@ -988,5 +952,44 @@ pub async fn campaign_detail(
             .into_response(),
         None => api_error(StatusCode::NOT_FOUND, "NOT_FOUND", "Campaign not found", None)
             .into_response(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_profile;
+    use crate::models::user::UpdateProfile;
+
+    #[test]
+    fn profile_is_complete_with_required_fields_and_supported_irrigation() {
+        let profile = UpdateProfile {
+            name: None,
+            full_name: Some("Farmer Name".into()),
+            district: Some("Ahmednagar".into()),
+            taluka: Some("Rahuri".into()),
+            village: Some("Village".into()),
+            crops: None,
+            land_acres: Some(4.5),
+            irrigation: Some("ठिबक सिंचन".into()),
+        };
+        assert!(validate_profile(&profile).is_empty());
+    }
+
+    #[test]
+    fn profile_rejects_out_of_range_land_and_unknown_irrigation() {
+        let profile = UpdateProfile {
+            name: None,
+            full_name: Some("A".into()),
+            district: None,
+            taluka: None,
+            village: None,
+            crops: None,
+            land_acres: Some(501.0),
+            irrigation: Some("unknown".into()),
+        };
+        let errors = validate_profile(&profile);
+        assert!(errors.contains_key("fullName"));
+        assert!(errors.contains_key("landAcres"));
+        assert!(errors.contains_key("irrigation"));
     }
 }

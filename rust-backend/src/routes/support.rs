@@ -1,6 +1,6 @@
 use axum::{
     extract::{ConnectInfo, State},
-    http::StatusCode,
+    http::{HeaderMap, StatusCode},
     response::IntoResponse,
     Json,
 };
@@ -82,13 +82,33 @@ fn can_submit_ticket(state: &AppState, ip: &str, now: DateTime<Utc>) -> Result<b
     Ok(allow_ticket(ip, now, &mut rate_limits))
 }
 
+fn extract_client_ip(headers: &HeaderMap, peer: Option<ConnectInfo<SocketAddr>>) -> String {
+    if let Some(real_ip) = headers.get("x-real-ip").and_then(|v| v.to_str().ok()) {
+        let trimmed = real_ip.trim();
+        if !trimmed.is_empty() {
+            return trimmed.to_string();
+        }
+    }
+    if let Some(forwarded) = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()) {
+        if let Some(first) = forwarded.split(',').next().map(str::trim) {
+            if !first.is_empty() {
+                return first.to_string();
+            }
+        }
+    }
+    peer.map(|c| c.0.ip().to_string())
+        .unwrap_or_else(|| "127.0.0.1".to_string())
+}
+
 pub async fn create_ticket(
     State(state): State<Arc<AppState>>,
-    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    peer: Option<ConnectInfo<SocketAddr>>,
     Json(payload): Json<CreateSupportTicket>,
 ) -> impl IntoResponse {
     let now = Utc::now();
-    let allowed = match can_submit_ticket(&state, &peer.ip().to_string(), now) {
+    let client_ip = extract_client_ip(&headers, peer);
+    let allowed = match can_submit_ticket(&state, &client_ip, now) {
         Ok(allowed) => allowed,
         Err(error) => {
             tracing::error!("Support rate-limit lock poisoned: {}", error);

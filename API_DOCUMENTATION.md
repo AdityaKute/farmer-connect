@@ -2,7 +2,7 @@
 
 Base URL: `http://localhost:8080` (or same-origin `/api/*` via frontend Nginx reverse proxy)
 
-All protected endpoints authenticate via `Authorization: Bearer <jwt>` (and `POST /api/auth/refresh` exchanges the HttpOnly `fc_refresh` cookie or JSON `{ refreshToken }`). Supported active roles are `FARMER` and `ADMIN` (the legacy `SHETSAHAKARI` role has been removed; migrated accounts receive `403 ROLE_REMOVED`).
+All protected endpoints authenticate via `Authorization: Bearer <jwt>` (and `POST /api/auth/refresh` exchanges the HttpOnly `fc_refresh` cookie or JSON `{ refreshToken }`). All JSON endpoints respond with `Content-Type: application/json; charset=utf-8`. Supported active roles are `FARMER` and `ADMIN` (the legacy `SHETSAHAKARI` role has been removed; migrated accounts receive `403 ROLE_REMOVED` and are suspended with `suspension_reason = 'role removed'`).
 
 ---
 
@@ -69,7 +69,7 @@ Common error codes:
 
 - `GET /api/locations` — Lists supported districts and talukas.
 - `GET /api/locations/:id/markets` — Lists APMC markets for a location ID.
-- `GET /api/markets` — Directory of APMC markets (`district`, `taluka`, `market_name`).
+- `GET /api/markets` — Directory of APMC markets (`district`, `taluka`, `name`, `name_mr`, `name_en`).
 - `GET /api/weather/current?location=<city>` — Requires `WEATHER_API_KEY`. Returns `{ configured: true, location, temperature, condition, humidity, wind, rainChance, advisory }`, or `503 WEATHER_NOT_CONFIGURED`.
 
 ---
@@ -77,12 +77,12 @@ Common error codes:
 ## Farmer Features
 
 ### Dashboard & Updates
-- `GET /api/farmer/dashboard` — Returns farmer dashboard metrics and recent published updates.
-- `GET /api/farmer/updates?category=&q=&page=&page_size=` — Paginated published advisories/schemes.
+- `GET /api/farmer/dashboard` — Returns farmer dashboard metrics, bilingual crops (`name_mr`, `name_en`), and recent published updates.
+- `GET /api/farmer/updates?category=&q=&page=&page_size=` — Paginated published advisories/schemes (`name_mr`, `name_en`, `summary_en`, `category_en`).
 - `GET /api/farmer/updates/:id` — Single published update detail.
 
 ### Market Prices
-- `GET /api/market-prices?crop=&market=&district=&taluka=&from=&to=&page=&page_size=` *(alias `/api/farmer/market-rates`)* — Paginated market prices.
+- `GET /api/market-prices?crop=&market=&district=&taluka=&from=&to=&page=&page_size=` *(alias `/api/farmer/market-rates`)* — Paginated market prices with `name_mr`, `name_en`, `market_name_mr`, and `market_name_en`.
 - `GET /api/market-prices/history?id=&crop=&range=7d|30d` *(alias `/api/farmer/market-rates/:id/history`)* — Price trend history points for charts.
 
 ### Farmer Polls

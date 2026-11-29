@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
 
-pub const USER_SELECT_COLS: &str = "id, name, full_name, mobile, role, status, status_reason, suspension_reason, district, taluka, village, array_to_string(crops, ', ') AS crops, land_acres, irrigation, onboarding_completed, created_at";
+pub const USER_SELECT_COLS: &str = "id, name, full_name, mobile, role, status, status_reason, suspension_reason, district, taluka, village, array_to_string(crops, ', ') AS crops, land_acres::DOUBLE PRECISION AS land_acres, irrigation, onboarding_completed, created_at";
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct User {

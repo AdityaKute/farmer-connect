@@ -19,7 +19,7 @@ use crate::{
         report::{RejectRequest, Report},
         user::{User, USER_SELECT_COLS},
     },
-    routes::farmer::{MarketRateRow, UpdateRow},
+    routes::farmer::{MarketRateRow, UpdateRow, MARKET_RATE_COLS, UPDATE_COLS},
     AppState,
 };
 
@@ -669,21 +669,26 @@ pub async fn create_market_rate(
         return err.into_response();
     }
 
-    let res = sqlx::query_as::<_, MarketRateRow>(
-        r#"INSERT INTO market_rates (crop, crop_en, district, taluka, market_name, unit, min_price, max_price, avg_price, change_pct, verified)
-           VALUES ($1, $2, $3, $4, $5, 'Quintal', $6, $7, $8, '+0.0%', TRUE)
-           RETURNING id, crop, crop_en, district, taluka, market_name, unit, min_price, max_price, avg_price, change_pct, verified, updated_at"#,
-    )
-    .bind(payload.crop.trim())
-    .bind(payload.crop_en.unwrap_or_else(|| payload.crop.trim().to_string()))
-    .bind(payload.district.trim())
-    .bind(payload.taluka.trim())
-    .bind(payload.market_name.trim())
-    .bind(payload.min_price)
-    .bind(payload.max_price)
-    .bind(payload.avg_price)
-    .fetch_one(&state.db)
-    .await;
+    let sql = format!(
+        r#"INSERT INTO market_rates (crop, crop_en, name_mr, name_en, district, taluka, market_name, unit, min_price, max_price, avg_price, change_pct, verified)
+           VALUES ($1, $2, $1, $2, $3, $4, $5, 'Quintal', $6, $7, $8, '+0.0%', TRUE)
+           RETURNING {MARKET_RATE_COLS}"#,
+    );
+    let res = sqlx::query_as::<_, MarketRateRow>(&sql)
+        .bind(payload.crop.trim())
+        .bind(
+            payload
+                .crop_en
+                .unwrap_or_else(|| payload.crop.trim().to_string()),
+        )
+        .bind(payload.district.trim())
+        .bind(payload.taluka.trim())
+        .bind(payload.market_name.trim())
+        .bind(payload.min_price)
+        .bind(payload.max_price)
+        .bind(payload.avg_price)
+        .fetch_one(&state.db)
+        .await;
 
     match res {
         Ok(rate) => {
@@ -726,24 +731,29 @@ pub async fn update_market_rate(
         return err.into_response();
     }
 
-    let res = sqlx::query_as::<_, MarketRateRow>(
+    let sql = format!(
         r#"UPDATE market_rates
-           SET crop = $1, crop_en = $2, district = $3, taluka = $4, market_name = $5,
+           SET crop = $1, crop_en = $2, name_mr = $1, name_en = $2, district = $3, taluka = $4, market_name = $5,
                min_price = $6, max_price = $7, avg_price = $8, updated_at = NOW()
            WHERE id = $9
-           RETURNING id, crop, crop_en, district, taluka, market_name, unit, min_price, max_price, avg_price, change_pct, verified, updated_at"#,
-    )
-    .bind(payload.crop.trim())
-    .bind(payload.crop_en.unwrap_or_else(|| payload.crop.trim().to_string()))
-    .bind(payload.district.trim())
-    .bind(payload.taluka.trim())
-    .bind(payload.market_name.trim())
-    .bind(payload.min_price)
-    .bind(payload.max_price)
-    .bind(payload.avg_price)
-    .bind(id)
-    .fetch_optional(&state.db)
-    .await;
+           RETURNING {MARKET_RATE_COLS}"#,
+    );
+    let res = sqlx::query_as::<_, MarketRateRow>(&sql)
+        .bind(payload.crop.trim())
+        .bind(
+            payload
+                .crop_en
+                .unwrap_or_else(|| payload.crop.trim().to_string()),
+        )
+        .bind(payload.district.trim())
+        .bind(payload.taluka.trim())
+        .bind(payload.market_name.trim())
+        .bind(payload.min_price)
+        .bind(payload.max_price)
+        .bind(payload.avg_price)
+        .bind(id)
+        .fetch_optional(&state.db)
+        .await;
 
     match res {
         Ok(Some(rate)) => {
@@ -985,15 +995,14 @@ pub async fn list_content(
         .await
         .unwrap_or(0);
 
-    let items = sqlx::query_as::<_, UpdateRow>(
-        r#"SELECT id, category, tone, title, summary, location, urgent, published, published_at
-           FROM updates ORDER BY published_at DESC LIMIT $1 OFFSET $2"#,
-    )
-    .bind(page_size)
-    .bind(offset)
-    .fetch_all(&state.db)
-    .await
-    .unwrap_or_default();
+    let list_sql =
+        format!("SELECT {UPDATE_COLS} FROM updates ORDER BY published_at DESC LIMIT $1 OFFSET $2");
+    let items = sqlx::query_as::<_, UpdateRow>(&list_sql)
+        .bind(page_size)
+        .bind(offset)
+        .fetch_all(&state.db)
+        .await
+        .unwrap_or_default();
 
     (
         StatusCode::OK,
@@ -1027,21 +1036,22 @@ pub async fn create_content(
         .into_response();
     }
 
-    let res = sqlx::query_as::<_, UpdateRow>(
-        r#"INSERT INTO updates (category, tone, title, summary, location, urgent, published, created_by)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-           RETURNING id, category, tone, title, summary, location, urgent, published, published_at"#,
-    )
-    .bind(payload.category.trim())
-    .bind(payload.tone.as_deref().unwrap_or("blue"))
-    .bind(payload.title.trim())
-    .bind(payload.summary.trim())
-    .bind(payload.location.trim())
-    .bind(payload.urgent.unwrap_or(false))
-    .bind(payload.published.unwrap_or(true))
-    .bind(auth.id)
-    .fetch_one(&state.db)
-    .await;
+    let insert_sql = format!(
+        r#"INSERT INTO updates (category, tone, title, name_mr, summary, location, urgent, published, created_by)
+           VALUES ($1, $2, $3, $3, $4, $5, $6, $7, $8)
+           RETURNING {UPDATE_COLS}"#,
+    );
+    let res = sqlx::query_as::<_, UpdateRow>(&insert_sql)
+        .bind(payload.category.trim())
+        .bind(payload.tone.as_deref().unwrap_or("blue"))
+        .bind(payload.title.trim())
+        .bind(payload.summary.trim())
+        .bind(payload.location.trim())
+        .bind(payload.urgent.unwrap_or(false))
+        .bind(payload.published.unwrap_or(true))
+        .bind(auth.id)
+        .fetch_one(&state.db)
+        .await;
 
     match res {
         Ok(item) => {
@@ -1078,23 +1088,24 @@ pub async fn update_content(
         return err.into_response();
     }
 
-    let res = sqlx::query_as::<_, UpdateRow>(
+    let update_sql = format!(
         r#"UPDATE updates
-           SET category = $1, tone = $2, title = $3, summary = $4, location = $5,
+           SET category = $1, tone = $2, title = $3, name_mr = $3, summary = $4, location = $5,
                urgent = $6, published = COALESCE($7, published), updated_at = NOW()
            WHERE id = $8
-           RETURNING id, category, tone, title, summary, location, urgent, published, published_at"#,
-    )
-    .bind(payload.category.trim())
-    .bind(payload.tone.as_deref().unwrap_or("blue"))
-    .bind(payload.title.trim())
-    .bind(payload.summary.trim())
-    .bind(payload.location.trim())
-    .bind(payload.urgent.unwrap_or(false))
-    .bind(payload.published)
-    .bind(id)
-    .fetch_optional(&state.db)
-    .await;
+           RETURNING {UPDATE_COLS}"#,
+    );
+    let res = sqlx::query_as::<_, UpdateRow>(&update_sql)
+        .bind(payload.category.trim())
+        .bind(payload.tone.as_deref().unwrap_or("blue"))
+        .bind(payload.title.trim())
+        .bind(payload.summary.trim())
+        .bind(payload.location.trim())
+        .bind(payload.urgent.unwrap_or(false))
+        .bind(payload.published)
+        .bind(id)
+        .fetch_optional(&state.db)
+        .await;
 
     match res {
         Ok(Some(item)) => {
@@ -1190,17 +1201,18 @@ pub async fn publish_content(
     }
 
     let desired = payload.and_then(|p| p.0.published);
-    let res = sqlx::query_as::<_, UpdateRow>(
+    let pub_sql = format!(
         r#"UPDATE updates
            SET published = COALESCE($1, NOT published),
                updated_at = NOW()
            WHERE id = $2
-           RETURNING id, category, tone, title, summary, location, urgent, published, published_at"#,
-    )
-    .bind(desired)
-    .bind(id)
-    .fetch_optional(&state.db)
-    .await;
+           RETURNING {UPDATE_COLS}"#,
+    );
+    let res = sqlx::query_as::<_, UpdateRow>(&pub_sql)
+        .bind(desired)
+        .bind(id)
+        .fetch_optional(&state.db)
+        .await;
 
     match res {
         Ok(Some(item)) => {
