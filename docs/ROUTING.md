@@ -20,8 +20,8 @@ stateDiagram-v2
 ## Redirect rules
 
 - Before a language is selected, all routes except `/language` redirect there.
-- Without an authenticated farmer session, `/language`, `/login`, and `/contact-us` are reachable. Other paths redirect to `/login`.
-- `/contact-us` is available to signed-in and signed-out users after language selection.
+- Without an authenticated farmer session, `/language`, `/login`, and `/contact` are reachable. Other paths redirect to `/login`.
+- `/contact` (also available as `/contact-us`) is reachable by signed-in and signed-out users after language selection.
 - An authenticated farmer with pending registration or incomplete profile fields is routed to `/register`; deep links cannot skip onboarding.
 - An onboarded farmer is redirected from `/language`, `/login`, and `/register` to `/farmer/dashboard`.
 - A farmer opening an `/admin/*` path is redirected to the farmer dashboard.

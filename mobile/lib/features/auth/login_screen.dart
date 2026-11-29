@@ -158,8 +158,9 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       setState(() => _loading = false);
       if (auth.pendingRegistration || user.needsOnboarding) {
-        context.go(
-            '/register?mobile=${Uri.encodeComponent(_mobileCtrl.text.trim())}');
+        context.go('/onboarding');
+      } else if (user.isAdmin) {
+        context.go('/admin/dashboard');
       } else {
         context.go('/farmer/dashboard');
       }

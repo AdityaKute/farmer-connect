@@ -17,11 +17,11 @@ import 'package:farmer_connect/core/motion/reduced_motion_provider.dart';
 import 'package:farmer_connect/features/admin/admin_dashboard_screen.dart';
 import 'package:farmer_connect/features/auth/language_select_screen.dart';
 import 'package:farmer_connect/features/auth/login_screen.dart';
-import 'package:farmer_connect/features/auth/registration_screen.dart';
 import 'package:farmer_connect/features/dashboard/dashboard_screen.dart';
 import 'package:farmer_connect/features/farm_ai/farm_ai_screen.dart';
 import 'package:farmer_connect/features/fundraising/campaign_detail_screen.dart';
 import 'package:farmer_connect/features/notifications/notifications_screen.dart';
+import 'package:farmer_connect/features/onboarding/onboarding_screen.dart';
 import 'package:farmer_connect/features/polls/polls_screen.dart';
 import 'package:farmer_connect/features/profile/profile_screen.dart';
 import 'package:farmer_connect/features/support/contact_us_screen.dart';
@@ -38,7 +38,17 @@ class _MockDioAdapter implements HttpClientAdapter {
   bool suspendOnRequest = false;
   bool suspendOnVerify = false;
   bool supportTicketRequested = false;
+  bool failNextProfilePatch = false;
   Map<String, dynamic>? supportTicketPayload;
+  final List<Map<String, dynamic>> profilePatches = [];
+  final Map<String, dynamic> onboardingUserState = {
+    'id': 'new-farmer',
+    'name': 'User 5515',
+    'mobile': '9876545515',
+    'role': 'FARMER',
+    'status': 'ACTIVE',
+    'onboarding_completed': false,
+  };
   String? updatedIrrigation;
 
   @override
@@ -192,21 +202,63 @@ class _MockDioAdapter implements HttpClientAdapter {
         'page_size': 10,
         'total': 1,
       };
-    } else if (path.contains('/api/farmer/profile') && method == 'PUT') {
+    } else if (path.contains('/api/farmer/profile') &&
+        (method == 'PUT' || method == 'PATCH')) {
       final raw = options.data;
-      if (raw is Map<String, dynamic>) {
-        updatedIrrigation = raw['irrigation']?.toString();
+      if (method == 'PATCH' && failNextProfilePatch) {
+        failNextProfilePatch = false;
+        statusCode = 400;
+        body = {'code': 'VALIDATION_ERROR', 'message': 'Invalid field'};
+      } else if (method == 'PATCH' && raw is Map<String, dynamic>) {
+        profilePatches.add(Map<String, dynamic>.from(raw));
+        if (raw.containsKey('fullName')) {
+          onboardingUserState['fullName'] = raw['fullName'];
+          onboardingUserState['name'] = raw['fullName'];
+        }
+        if (raw.containsKey('district')) {
+          onboardingUserState['district'] = raw['district'];
+        }
+        if (raw.containsKey('taluka')) {
+          onboardingUserState['taluka'] = raw['taluka'];
+        }
+        if (raw.containsKey('village')) {
+          onboardingUserState['village'] = raw['village'];
+        }
+        if (raw.containsKey('crops')) {
+          onboardingUserState['crops'] = raw['crops'];
+        }
+        if (raw.containsKey('landAcres')) {
+          onboardingUserState['land_acres'] = raw['landAcres'];
+        }
+        if (raw.containsKey('irrigation')) {
+          onboardingUserState['irrigation'] = raw['irrigation'];
+        }
+        final hasReq =
+            (onboardingUserState['fullName']?.toString().trim().isNotEmpty ??
+                    false) &&
+                (onboardingUserState['district']?.toString().trim().isNotEmpty ??
+                    false) &&
+                (onboardingUserState['taluka']?.toString().trim().isNotEmpty ??
+                    false) &&
+                (onboardingUserState['village']?.toString().trim().isNotEmpty ??
+                    false);
+        onboardingUserState['onboarding_completed'] = hasReq;
+        body = Map<String, dynamic>.from(onboardingUserState);
+      } else {
+        if (raw is Map<String, dynamic>) {
+          updatedIrrigation = raw['irrigation']?.toString();
+        }
+        body = {
+          'id': 'f-1',
+          'name': 'रामराव पाटील',
+          'mobile': '9876543210',
+          'role': 'FARMER',
+          'status': 'ACTIVE',
+          'district': 'Ahmednagar',
+          'taluka': 'Rahuri',
+          'irrigation': updatedIrrigation ?? 'ठिबक सिंचन',
+        };
       }
-      body = {
-        'id': 'f-1',
-        'name': 'रामराव पाटील',
-        'mobile': '9876543210',
-        'role': 'FARMER',
-        'status': 'ACTIVE',
-        'district': 'Ahmednagar',
-        'taluka': 'Rahuri',
-        'irrigation': updatedIrrigation ?? 'ठिबक सिंचन',
-      };
     } else if (path.contains('/api/admin/dashboard')) {
       body = {
         'totalFarmers': 42,
@@ -560,12 +612,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(RegistrationScreen), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(find.byType(DashboardScreen), findsNothing);
+    // Non-dismissible barrier keeps onboarding dialog open when tapping outside.
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
   });
 
-  testWidgets('Onboarding requires a village before submitting',
+  testWidgets(
+      'Onboarding walks through 7 single-field steps, keeps Back answer, handles error, and completes cleanly',
       (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final adapter = DioClient.instance.dio.httpClientAdapter as _MockDioAdapter;
+
     AuthStore.instance.setSessionForTest(
       const FarmerUser(
         id: 'new-farmer',
@@ -573,6 +634,7 @@ void main() {
         mobile: '9876545515',
         role: 'FARMER',
         status: 'ACTIVE',
+        onboardingCompleted: false,
       ),
       pendingRegistration: true,
     );
@@ -582,17 +644,122 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const FarmerConnectApp(initialLocation: '/register'),
+      const FarmerConnectApp(initialLocation: '/onboarding'),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'रामराव पाटील');
-    await tester.ensureVisible(find.text('नोंदणी पूर्ण करा'));
-    await tester.tap(find.text('नोंदणी पूर्ण करा'));
+
+    // Step 1/7: Full name — Submit disabled until >= 2 chars
+    expect(find.text('१ / ७'), findsOneWidget);
+    final submitFinder = find.byKey(const Key('onboarding_submit_button'));
+    expect(
+      tester.widget<ElevatedButton>(
+        find.descendant(of: submitFinder, matching: find.byType(ElevatedButton)),
+      ).onPressed,
+      isNull,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('onboarding_name_field')),
+      'पांडुरंग जाधव',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(submitFinder);
+    await tester.pumpAndSettle();
+    expect(adapter.profilePatches.last.keys.toList(), ['fullName']);
+
+    // Step 2/7: District — error stays open cleanly before retry succeeds
+    expect(find.text('२ / ७'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('onboarding_district_field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('अहमदनगर').last);
     await tester.pumpAndSettle();
 
-    final adapter = DioClient.instance.dio.httpClientAdapter as _MockDioAdapter;
-    expect(adapter.registrationRequested, isFalse);
-    expect(find.text('गाव'), findsWidgets);
+    adapter.failNextProfilePatch = true;
+    await tester.tap(submitFinder);
+    await tester.pumpAndSettle();
+    expect(find.text('२ / ७'), findsOneWidget);
+    expect(find.textContaining('अचूक'), findsOneWidget);
+
+    await tester.tap(submitFinder);
+    await tester.pumpAndSettle();
+    expect(adapter.profilePatches.last.keys.toList(), ['district']);
+
+    // Step 3/7: Taluka
+    expect(find.text('३ / ७'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('onboarding_taluka_field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('राहुरी').last);
+    await tester.pumpAndSettle();
+    await tester.tap(submitFinder);
+    await tester.pumpAndSettle();
+    expect(adapter.profilePatches.last.keys.toList(), ['taluka']);
+
+    // Step 4/7: Village — completes server onboardingCompleted = true
+    expect(find.text('४ / ७'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('onboarding_village_field')),
+      'राहुरी खुर्द',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(submitFinder);
+    await tester.pumpAndSettle();
+    expect(adapter.profilePatches.last.keys.toList(), ['village']);
+    expect(AuthStore.instance.user?.onboardingCompleted, isTrue);
+
+    // Step 5/7: Crops (optional) + Back keeps Village answer
+    expect(find.text('५ / ७'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('onboarding_back_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('४ / ७'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byKey(const Key('onboarding_village_field'))).controller?.text,
+      'राहुरी खुर्द',
+    );
+    await tester.tap(submitFinder);
+    await tester.pumpAndSettle();
+    expect(find.text('५ / ७'), findsOneWidget);
+
+    // Skip optional steps 5, 6, 7 using Later -> arrives at Farmer Home
+    await tester.tap(find.byKey(const Key('onboarding_later_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('६ / ७'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('onboarding_later_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('७ / ७'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('onboarding_later_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DashboardScreen), findsOneWidget);
+  });
+
+  testWidgets('Onboarding resumes at saved local step across app restart', (
+    tester,
+  ) async {
+    await TokenStorage.instance.saveOnboardingStep('resume-farmer', 2);
+    AuthStore.instance.setSessionForTest(
+      const FarmerUser(
+        id: 'resume-farmer',
+        name: 'User 9988',
+        mobile: '9876549988',
+        role: 'FARMER',
+        status: 'ACTIVE',
+        district: 'Ahmednagar',
+        onboardingCompleted: false,
+      ),
+      pendingRegistration: true,
+    );
+    AppSettingsController.instance.resetForTest(
+      locale: const Locale('mr'),
+      languageSelected: true,
+    );
+
+    await tester.pumpWidget(
+      const FarmerConnectApp(initialLocation: '/farmer/dashboard'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.text('३ / ७'), findsOneWidget);
   });
 
   testWidgets('Onboarded farmer cannot return to authentication routes', (
@@ -830,7 +997,8 @@ void main() {
     expect(find.byKey(const Key('otp_box_0')), findsNothing);
   });
 
-  testWidgets('CallAssistanceButton renders localized label and support number', (
+  testWidgets('CallAssistanceButton renders localized label and support number',
+      (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -848,7 +1016,9 @@ void main() {
     expect(find.text('+91 93263 85515'), findsOneWidget);
   });
 
-  testWidgets('ContactUsScreen validates form fields and displays ticket reference dialog', (
+  testWidgets(
+      'ContactUsScreen validates form fields and displays ticket reference dialog',
+      (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
@@ -889,7 +1059,8 @@ void main() {
     expect(find.textContaining('FC-SUP-test'), findsOneWidget);
   });
 
-  testWidgets('DashboardScreen and AdminDashboardScreen both show Need help card', (
+  testWidgets(
+      'DashboardScreen and AdminDashboardScreen both show Need help card', (
     tester,
   ) async {
     await tester.pumpWidget(

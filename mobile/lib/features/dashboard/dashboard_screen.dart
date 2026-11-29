@@ -82,8 +82,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (!mounted) return;
 
       setState(() {
-        _farmerName = (data['farmer'] ?? AuthStore.instance.user?.name ?? '')
-            .toString();
+        _farmerName =
+            (data['farmer'] ?? AuthStore.instance.user?.name ?? '').toString();
         _locationText = [v, t, d].where((s) => s.isNotEmpty).join(' • ');
         _weather = weatherData;
         _highlights = rawMarket
@@ -137,12 +137,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             AppSpacing.gapXs,
             Row(
               children: [
-                Icon(Icons.location_on_outlined, size: 16, color: context.fcMuted),
+                Icon(Icons.location_on_outlined,
+                    size: 16, color: context.fcMuted),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     _locationText,
-                    style: AppTextStyles.caption(context, color: context.fcMuted),
+                    style:
+                        AppTextStyles.caption(context, color: context.fcMuted),
                   ),
                 ),
               ],
@@ -185,20 +187,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
           FcCard(
             backgroundColor:
                 configured ? context.fcPrimaryDeep : context.fcSurfaceMuted,
-            borderColor:
-                configured ? context.fcPrimaryDeep : context.fcLine,
+            borderColor: configured ? context.fcPrimaryDeep : context.fcLine,
             child: configured
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.wb_cloudy_outlined, color: Colors.white),
+                          const Icon(Icons.wb_cloudy_outlined,
+                              color: Colors.white),
                           AppSpacing.gapSm,
                           Expanded(
                             child: Text(
                               l10n.weatherCardTitle,
-                              style: AppTextStyles.title(context, color: Colors.white),
+                              style: AppTextStyles.title(context,
+                                  color: Colors.white),
                             ),
                           ),
                           FcBadge(
@@ -213,7 +216,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           CountUpText(
                             value: temp,
                             suffix: '°C',
-                            style: AppTextStyles.display(context, color: Colors.white),
+                            style: AppTextStyles.display(context,
+                                color: Colors.white),
                           ),
                           AppSpacing.gapLg,
                           Expanded(
@@ -224,7 +228,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   value: rainChance,
                                   prefix: '🌧 ',
                                   suffix: '%',
-                                  style: AppTextStyles.title(context, color: Colors.white),
+                                  style: AppTextStyles.title(context,
+                                      color: Colors.white),
                                 ),
                                 Text(
                                   (_weather['wind'] ?? '').toString(),
@@ -242,7 +247,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         AppSpacing.gapSm,
                         Text(
                           advisory,
-                          style: AppTextStyles.body(context, color: Colors.white),
+                          style:
+                              AppTextStyles.body(context, color: Colors.white),
                         ),
                       ],
                     ],
@@ -361,7 +367,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _highlights[i].displayCrop(isMarathi: isMarathi),
+                                _highlights[i]
+                                    .displayCrop(isMarathi: isMarathi),
                                 style: AppTextStyles.title(context),
                               ),
                               Text(

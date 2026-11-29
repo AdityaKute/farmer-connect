@@ -6,7 +6,6 @@ import '../core/motion/page_transitions.dart';
 import '../core/motion/reduced_motion_provider.dart';
 import '../features/auth/language_select_screen.dart';
 import '../features/auth/login_screen.dart';
-import '../features/auth/registration_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/farm_ai/farm_ai_screen.dart';
 import '../features/fundraising/campaign_detail_screen.dart';
@@ -15,6 +14,7 @@ import '../features/market/market_detail_screen.dart';
 import '../features/market/market_models.dart';
 import '../features/market/market_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/onboarding/onboarding_screen.dart';
 import '../features/polls/polls_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/support/contact_us_screen.dart';
@@ -55,15 +55,17 @@ GoRouter createAppRouter({
         return loc == '/login' ? null : '/login';
       }
 
-      final requiresOnboarding =
-          auth.pendingRegistration || user.needsOnboarding;
+      final requiresOnboarding = auth.onboardingWizardActive ||
+          auth.pendingRegistration ||
+          user.needsOnboarding;
       if (requiresOnboarding) {
-        if (loc == '/register') return null;
-        final mobile = Uri.encodeComponent(user.mobile);
-        return '/register?mobile=$mobile';
+        return loc == '/onboarding' ? null : '/onboarding';
       }
 
-      if (loc == '/login' || loc == '/language' || loc == '/register') {
+      if (loc == '/login' ||
+          loc == '/language' ||
+          loc == '/register' ||
+          loc == '/onboarding') {
         return '/farmer/dashboard';
       }
 
@@ -130,14 +132,16 @@ GoRouter createAppRouter({
         redirect: (_, __) => '/contact',
       ),
       GoRoute(
-        path: '/register',
+        path: '/onboarding',
         pageBuilder: (context, state) => buildFcPushPage(
           key: state.pageKey,
           context: context,
-          child: RegistrationScreen(
-            initialMobile: state.uri.queryParameters['mobile'],
-          ),
+          child: const OnboardingScreen(),
         ),
+      ),
+      GoRoute(
+        path: '/register',
+        redirect: (_, __) => '/onboarding',
       ),
       ShellRoute(
         builder: (context, state, child) => AppShell(

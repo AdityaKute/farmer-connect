@@ -539,4 +539,82 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get adminOpenManagement => 'प्रशासन साधने उघडा';
+
+  @override
+  String get onboardingWhatWeNeed => 'काय माहिती हवी आहे';
+
+  @override
+  String get onboardingWhyWeNeed => 'का आवश्यक आहे';
+
+  @override
+  String get onboardingSubmit => 'सबमिट करा';
+
+  @override
+  String get onboardingLater => 'नंतर';
+
+  @override
+  String get onboardingStep1Input => 'पूर्ण नाव (२ ते ८० अक्षरे)';
+
+  @override
+  String get onboardingStep1Hint => 'उदा. पांडुरंग जाधव';
+
+  @override
+  String get onboardingStep1Why =>
+      'प्रमाणपत्र, अर्ज आणि शासकीय योजनांसाठी तुमचे पूर्ण नाव आवश्यक आहे.';
+
+  @override
+  String get onboardingStep2Input => 'तुमचा जिल्हा निवडा';
+
+  @override
+  String get onboardingStep2Why =>
+      'तुमच्या जिल्ह्यातील बाजार भाव आणि हवामान माहिती दाखवण्यासाठी.';
+
+  @override
+  String get onboardingStep3Input => 'तुमचा तालुका निवडा';
+
+  @override
+  String get onboardingStep3Why =>
+      'तुमच्या तालुक्यातील APMC बाजार निवडण्यासाठी.';
+
+  @override
+  String get onboardingStep4Input => 'तुमच्या गावाचे नाव';
+
+  @override
+  String get onboardingStep4Hint => 'उदा. राहुरी खुर्द';
+
+  @override
+  String get onboardingStep4Why => 'स्थानिक अपडेट्स आणि संपर्कासाठी.';
+
+  @override
+  String get onboardingStep5Input =>
+      'तुमची मुख्य पिके निवडा (एकापेक्षा जास्त चालतील)';
+
+  @override
+  String get onboardingStep5Why =>
+      'तुमच्या पिकांशी संबंधित बाजार भाव आणि सूचनांसाठी.';
+
+  @override
+  String get onboardingStep6Input => 'शेतजमीन एकरमध्ये (० ते ५००)';
+
+  @override
+  String get onboardingStep6Hint => 'उदा. ४.५';
+
+  @override
+  String get onboardingStep6Why => 'नफा अंदाज आणि निविष्ठा शिफारसीसाठी.';
+
+  @override
+  String get onboardingStep7Input => 'सिंचनाचा मुख्य प्रकार निवडा';
+
+  @override
+  String get onboardingStep7Why => 'पाणी व्यवस्थापन सल्ल्यासाठी.';
+
+  @override
+  String get onboardingNameInvalid => '२ ते ८० अक्षरांतील पूर्ण नाव टाका.';
+
+  @override
+  String get onboardingVillageInvalid =>
+      'पुढे जाण्यासाठी तुमच्या गावाचे नाव टाका.';
+
+  @override
+  String get onboardingLandInvalid => 'कृपया ० ते ५०० एकर दरम्यान जमीन नोंदवा.';
 }

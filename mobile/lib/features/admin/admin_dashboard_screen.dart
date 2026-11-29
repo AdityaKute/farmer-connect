@@ -117,9 +117,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       LayoutBuilder(
                         builder: (context, constraints) {
                           final cols = constraints.maxWidth >= 720 ? 3 : 2;
-                          final tileWidth =
-                              (constraints.maxWidth - (cols - 1) * AppSpacing.sm) /
-                                  cols;
+                          final tileWidth = (constraints.maxWidth -
+                                  (cols - 1) * AppSpacing.sm) /
+                              cols;
                           final items = [
                             (
                               label: l10n.adminTotalFarmers,

@@ -547,4 +547,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminOpenManagement => 'Open management tools';
+
+  @override
+  String get onboardingWhatWeNeed => 'What we need';
+
+  @override
+  String get onboardingWhyWeNeed => 'Why we need it';
+
+  @override
+  String get onboardingSubmit => 'Submit';
+
+  @override
+  String get onboardingLater => 'Later';
+
+  @override
+  String get onboardingStep1Input => 'Full name (2–80 characters)';
+
+  @override
+  String get onboardingStep1Hint => 'e.g. Pandurang Jadhav';
+
+  @override
+  String get onboardingStep1Why =>
+      'Your full name is needed for certificates, applications and government schemes.';
+
+  @override
+  String get onboardingStep2Input => 'Select your district';
+
+  @override
+  String get onboardingStep2Why =>
+      'To show market prices and weather for your district.';
+
+  @override
+  String get onboardingStep3Input => 'Select your taluka';
+
+  @override
+  String get onboardingStep3Why => 'To choose the APMC markets in your taluka.';
+
+  @override
+  String get onboardingStep4Input => 'Your village name';
+
+  @override
+  String get onboardingStep4Hint => 'e.g. Rahuri Khurd';
+
+  @override
+  String get onboardingStep4Why => 'For local updates and contact.';
+
+  @override
+  String get onboardingStep5Input => 'Select your main crops (one or more)';
+
+  @override
+  String get onboardingStep5Why =>
+      'For price alerts and notices about your crops.';
+
+  @override
+  String get onboardingStep6Input => 'Farm land area in acres (0–500)';
+
+  @override
+  String get onboardingStep6Hint => 'e.g. 4.5';
+
+  @override
+  String get onboardingStep6Why =>
+      'For profit estimates and input suggestions.';
+
+  @override
+  String get onboardingStep7Input => 'Select your main irrigation source';
+
+  @override
+  String get onboardingStep7Why => 'For water-management advice.';
+
+  @override
+  String get onboardingNameInvalid =>
+      'Enter a full name between 2 and 80 characters.';
+
+  @override
+  String get onboardingVillageInvalid => 'Enter your village name to continue.';
+
+  @override
+  String get onboardingLandInvalid =>
+      'Enter a land area between 0 and 500 acres.';
 }

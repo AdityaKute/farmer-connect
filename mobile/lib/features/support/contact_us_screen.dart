@@ -135,7 +135,8 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
           final dialogL10n = AppLocalizations.of(ctx);
           return AlertDialog(
             title: Text(dialogL10n.supportTicketSent),
-            content: SelectableText('${dialogL10n.supportReference}: $reference'),
+            content:
+                SelectableText('${dialogL10n.supportReference}: $reference'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
@@ -216,7 +217,8 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                   children: [
                     Text(
                       l10n.supportSubtitle,
-                      style: AppTextStyles.body(context, color: context.fcMuted),
+                      style:
+                          AppTextStyles.body(context, color: context.fcMuted),
                     ),
                     AppSpacing.gapBase,
                     TextFormField(
@@ -239,7 +241,8 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                       readOnly: _mobileReadOnly,
                       enabled: !_submitting,
                       keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(labelText: l10n.supportMobile),
+                      decoration:
+                          InputDecoration(labelText: l10n.supportMobile),
                       inputFormatters: [
                         FilteringTextInputFormatter.allow(
                           RegExp(r'[0-9०-९]'),

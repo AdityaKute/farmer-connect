@@ -10,6 +10,7 @@ class FarmerUser {
     required this.mobile,
     required this.role,
     required this.status,
+    this.fullName,
     this.district,
     this.taluka,
     this.village,
@@ -23,9 +24,11 @@ class FarmerUser {
     final landRaw = json['landAcres'] ?? json['land_acres'];
     final onboardingRaw =
         json['onboardingCompleted'] ?? json['onboarding_completed'];
+    final rawFull = (json['fullName'] ?? json['full_name'])?.toString();
     return FarmerUser(
       id: (json['id'] ?? '').toString(),
       name: (json['name'] ?? '').toString(),
+      fullName: rawFull,
       mobile: (json['mobile'] ?? '').toString(),
       role: (json['role'] ?? 'FARMER').toString().toUpperCase(),
       status: (json['status'] ?? 'ACTIVE').toString().toUpperCase(),
@@ -42,6 +45,7 @@ class FarmerUser {
 
   final String id;
   final String name;
+  final String? fullName;
   final String mobile;
   final String role;
   final String status;
@@ -54,11 +58,14 @@ class FarmerUser {
   final bool? onboardingCompleted;
 
   bool get isFarmer => role == 'FARMER';
+  bool get isAdmin => role == 'ADMIN';
 
   bool get needsOnboarding {
+    if (!isFarmer) return false;
     if (onboardingCompleted != null) return !onboardingCompleted!;
-    return name.trim().isEmpty ||
-        name.startsWith('User ') ||
+    final effectiveName = (fullName ?? name).trim();
+    return effectiveName.isEmpty ||
+        effectiveName.startsWith('User ') ||
         district == null ||
         district!.trim().isEmpty ||
         taluka == null ||
@@ -116,11 +123,38 @@ class AuthStore extends ChangeNotifier {
   FarmerUser? _user;
   bool _restoring = true;
   bool _pendingRegistration = false;
+  bool _onboardingWizardActive = false;
 
   FarmerUser? get user => _user;
   bool get isAuthenticated => _user != null;
   bool get isRestoring => _restoring;
   bool get pendingRegistration => _pendingRegistration;
+  bool get onboardingWizardActive => _onboardingWizardActive;
+
+  void beginOnboardingWizard() {
+    if (!_onboardingWizardActive) {
+      _onboardingWizardActive = true;
+      notifyListeners();
+    }
+  }
+
+  Future<int?> readOnboardingStep() {
+    return TokenStorage.instance.readOnboardingStep(_user?.id ?? '');
+  }
+
+  Future<void> saveOnboardingStep(int step) {
+    return TokenStorage.instance.saveOnboardingStep(_user?.id ?? '', step);
+  }
+
+  Future<void> finishOnboardingWizard() async {
+    final uid = _user?.id ?? '';
+    if (uid.isNotEmpty) {
+      await TokenStorage.instance.clearOnboardingStep(uid);
+    }
+    _pendingRegistration = false;
+    _onboardingWizardActive = false;
+    notifyListeners();
+  }
 
   void _handleExpired() {
     if (_user != null || _pendingRegistration) {
@@ -244,6 +278,22 @@ class AuthStore extends ChangeNotifier {
     });
   }
 
+  Future<FarmerUser> patchProfileField(Map<String, dynamic> fields) async {
+    return DioClient.instance.guard(() async {
+      final res = await DioClient.instance.dio.patch<Map<String, dynamic>>(
+        '/api/farmer/profile',
+        data: fields,
+      );
+      final updated = FarmerUser.fromJson(res.data ?? <String, dynamic>{});
+      _user = updated;
+      if (updated.onboardingCompleted == true) {
+        _pendingRegistration = false;
+      }
+      notifyListeners();
+      return updated;
+    });
+  }
+
   Future<FarmerUser> updateProfile({
     required String name,
     String? district,
@@ -280,12 +330,14 @@ class AuthStore extends ChangeNotifier {
     await TokenStorage.instance.clear();
     _user = null;
     _pendingRegistration = false;
+    _onboardingWizardActive = false;
     notifyListeners();
   }
 
   void setSessionForTest(FarmerUser? user, {bool pendingRegistration = false}) {
     _user = user;
     _pendingRegistration = pendingRegistration;
+    _onboardingWizardActive = false;
     _restoring = false;
     notifyListeners();
   }

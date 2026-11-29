@@ -1087,6 +1087,150 @@ abstract class AppLocalizations {
   /// In mr, this message translates to:
   /// **'प्रशासन साधने उघडा'**
   String get adminOpenManagement;
+
+  /// No description provided for @onboardingWhatWeNeed.
+  ///
+  /// In mr, this message translates to:
+  /// **'काय माहिती हवी आहे'**
+  String get onboardingWhatWeNeed;
+
+  /// No description provided for @onboardingWhyWeNeed.
+  ///
+  /// In mr, this message translates to:
+  /// **'का आवश्यक आहे'**
+  String get onboardingWhyWeNeed;
+
+  /// No description provided for @onboardingSubmit.
+  ///
+  /// In mr, this message translates to:
+  /// **'सबमिट करा'**
+  String get onboardingSubmit;
+
+  /// No description provided for @onboardingLater.
+  ///
+  /// In mr, this message translates to:
+  /// **'नंतर'**
+  String get onboardingLater;
+
+  /// No description provided for @onboardingStep1Input.
+  ///
+  /// In mr, this message translates to:
+  /// **'पूर्ण नाव (२ ते ८० अक्षरे)'**
+  String get onboardingStep1Input;
+
+  /// No description provided for @onboardingStep1Hint.
+  ///
+  /// In mr, this message translates to:
+  /// **'उदा. पांडुरंग जाधव'**
+  String get onboardingStep1Hint;
+
+  /// No description provided for @onboardingStep1Why.
+  ///
+  /// In mr, this message translates to:
+  /// **'प्रमाणपत्र, अर्ज आणि शासकीय योजनांसाठी तुमचे पूर्ण नाव आवश्यक आहे.'**
+  String get onboardingStep1Why;
+
+  /// No description provided for @onboardingStep2Input.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमचा जिल्हा निवडा'**
+  String get onboardingStep2Input;
+
+  /// No description provided for @onboardingStep2Why.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमच्या जिल्ह्यातील बाजार भाव आणि हवामान माहिती दाखवण्यासाठी.'**
+  String get onboardingStep2Why;
+
+  /// No description provided for @onboardingStep3Input.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमचा तालुका निवडा'**
+  String get onboardingStep3Input;
+
+  /// No description provided for @onboardingStep3Why.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमच्या तालुक्यातील APMC बाजार निवडण्यासाठी.'**
+  String get onboardingStep3Why;
+
+  /// No description provided for @onboardingStep4Input.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमच्या गावाचे नाव'**
+  String get onboardingStep4Input;
+
+  /// No description provided for @onboardingStep4Hint.
+  ///
+  /// In mr, this message translates to:
+  /// **'उदा. राहुरी खुर्द'**
+  String get onboardingStep4Hint;
+
+  /// No description provided for @onboardingStep4Why.
+  ///
+  /// In mr, this message translates to:
+  /// **'स्थानिक अपडेट्स आणि संपर्कासाठी.'**
+  String get onboardingStep4Why;
+
+  /// No description provided for @onboardingStep5Input.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमची मुख्य पिके निवडा (एकापेक्षा जास्त चालतील)'**
+  String get onboardingStep5Input;
+
+  /// No description provided for @onboardingStep5Why.
+  ///
+  /// In mr, this message translates to:
+  /// **'तुमच्या पिकांशी संबंधित बाजार भाव आणि सूचनांसाठी.'**
+  String get onboardingStep5Why;
+
+  /// No description provided for @onboardingStep6Input.
+  ///
+  /// In mr, this message translates to:
+  /// **'शेतजमीन एकरमध्ये (० ते ५००)'**
+  String get onboardingStep6Input;
+
+  /// No description provided for @onboardingStep6Hint.
+  ///
+  /// In mr, this message translates to:
+  /// **'उदा. ४.५'**
+  String get onboardingStep6Hint;
+
+  /// No description provided for @onboardingStep6Why.
+  ///
+  /// In mr, this message translates to:
+  /// **'नफा अंदाज आणि निविष्ठा शिफारसीसाठी.'**
+  String get onboardingStep6Why;
+
+  /// No description provided for @onboardingStep7Input.
+  ///
+  /// In mr, this message translates to:
+  /// **'सिंचनाचा मुख्य प्रकार निवडा'**
+  String get onboardingStep7Input;
+
+  /// No description provided for @onboardingStep7Why.
+  ///
+  /// In mr, this message translates to:
+  /// **'पाणी व्यवस्थापन सल्ल्यासाठी.'**
+  String get onboardingStep7Why;
+
+  /// No description provided for @onboardingNameInvalid.
+  ///
+  /// In mr, this message translates to:
+  /// **'२ ते ८० अक्षरांतील पूर्ण नाव टाका.'**
+  String get onboardingNameInvalid;
+
+  /// No description provided for @onboardingVillageInvalid.
+  ///
+  /// In mr, this message translates to:
+  /// **'पुढे जाण्यासाठी तुमच्या गावाचे नाव टाका.'**
+  String get onboardingVillageInvalid;
+
+  /// No description provided for @onboardingLandInvalid.
+  ///
+  /// In mr, this message translates to:
+  /// **'कृपया ० ते ५०० एकर दरम्यान जमीन नोंदवा.'**
+  String get onboardingLandInvalid;
 }
 
 class _AppLocalizationsDelegate
