@@ -167,8 +167,14 @@ abstract class AppLocalizations {
   /// No description provided for @accountSuspendedTitle.
   ///
   /// In mr, this message translates to:
-  /// **'खाते निलंबित'**
+  /// **'खाते निलंबित आहे'**
   String get accountSuspendedTitle;
+
+  /// No description provided for @suspendedReasonRoleRemoved.
+  ///
+  /// In mr, this message translates to:
+  /// **'ही खाते श्रेणी बंद केल्यामुळे निलंबित करण्यात आले आहे.'**
+  String get suspendedReasonRoleRemoved;
 
   /// No description provided for @supportCallNow.
   ///
@@ -193,6 +199,50 @@ abstract class AppLocalizations {
   /// In mr, this message translates to:
   /// **'+९१ ९३२६३ ८५५१५'**
   String get supportPhoneDisplay;
+
+  String get supportTitle;
+
+  String get supportSubtitle;
+
+  String get supportCategory;
+
+  String get supportCategoryAccount;
+
+  String get supportCategoryPrices;
+
+  String get supportCategoryApp;
+
+  String get supportCategoryOther;
+
+  String get supportName;
+
+  String get supportNameInvalid;
+
+  String get supportMobile;
+
+  String get supportMobileInvalid;
+
+  String get supportSubject;
+
+  String get supportSubjectInvalid;
+
+  String get supportMessage;
+
+  String get supportMessageInvalid;
+
+  String get supportSubmit;
+
+  String get supportTicketSent;
+
+  String get supportReference;
+
+  String get supportRateLimited;
+
+  String get supportCallPrompt;
+
+  String get backAction;
+
+  String get closeAction;
 
   /// No description provided for @loginSubtitle.
   ///

@@ -44,7 +44,11 @@ class AppLocalizationsMr extends AppLocalizations {
   String get loginTitle => 'शेतकरी लॉगिन';
 
   @override
-  String get accountSuspendedTitle => 'खाते निलंबित';
+  String get accountSuspendedTitle => 'खाते निलंबित आहे';
+
+  @override
+  String get suspendedReasonRoleRemoved =>
+      'ही खाते श्रेणी बंद केल्यामुळे निलंबित करण्यात आले आहे.';
 
   @override
   String get supportCallNow => 'सहाय्य केंद्राला कॉल करा';
@@ -58,6 +62,75 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get supportPhoneDisplay => '+९१ ९३२६३ ८५५१५';
+
+  @override
+  String get supportTitle => 'सहाय्य केंद्राशी संपर्क';
+
+  @override
+  String get supportSubtitle =>
+      'तुमची अडचण सांगा; आमची टीम तुमच्याशी संपर्क साधेल.';
+
+  @override
+  String get supportCategory => 'विनंतीचा प्रकार';
+
+  @override
+  String get supportCategoryAccount => 'खाते';
+
+  @override
+  String get supportCategoryPrices => 'बाजारभाव';
+
+  @override
+  String get supportCategoryApp => 'अॅपमधील अडचण';
+
+  @override
+  String get supportCategoryOther => 'इतर';
+
+  @override
+  String get supportName => 'तुमचे नाव';
+
+  @override
+  String get supportNameInvalid => '२ ते ८० अक्षरांतील नाव टाका.';
+
+  @override
+  String get supportMobile => 'मोबाईल क्रमांक';
+
+  @override
+  String get supportMobileInvalid =>
+      '१० अंकी वैध भारतीय मोबाईल क्रमांक टाका.';
+
+  @override
+  String get supportSubject => 'विषय';
+
+  @override
+  String get supportSubjectInvalid => '१ ते ६० अक्षरांचा विषय टाका.';
+
+  @override
+  String get supportMessage => 'आम्ही कशी मदत करू शकतो?';
+
+  @override
+  String get supportMessageInvalid => '१० ते १,००० अक्षरांचा संदेश टाका.';
+
+  @override
+  String get supportSubmit => 'सहाय्य विनंती पाठवा';
+
+  @override
+  String get supportTicketSent => 'विनंती पाठवली';
+
+  @override
+  String get supportReference => 'संदर्भ क्रमांक';
+
+  @override
+  String get supportRateLimited =>
+      'खूप विनंत्या झाल्या आहेत. कृपया एका तासाने पुन्हा प्रयत्न करा.';
+
+  @override
+  String get supportCallPrompt => 'तातडीने मदत हवी आहे?';
+
+  @override
+  String get backAction => 'मागे';
+
+  @override
+  String get closeAction => 'बंद करा';
 
   @override
   String get loginSubtitle => 'तुमचा १०-अंकी मोबाईल क्रमांक टाकून ओटीपी मिळवा.';

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/core/api/api_error.dart';
+import 'package:farmer_connect/core/api/api_error.dart';
 
 void main() {
   test('parses a non-empty account suspension reason', () {

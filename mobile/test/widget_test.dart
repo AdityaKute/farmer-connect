@@ -32,6 +32,8 @@ class _MockDioAdapter implements HttpClientAdapter {
   bool paymentConfigured = false;
   bool deletedConversation = false;
   bool registrationRequested = false;
+  bool suspendOnRequest = false;
+  bool suspendOnVerify = false;
   String? updatedIrrigation;
 
   @override
@@ -45,10 +47,42 @@ class _MockDioAdapter implements HttpClientAdapter {
   ) async {
     final path = options.path;
     final method = options.method.toUpperCase();
+    int statusCode = 200;
     final Object body;
 
     if (path.contains('/api/auth/otp/request')) {
-      body = {'message': 'OTP sent', 'developmentOtp': '123456'};
+      if (suspendOnRequest) {
+        statusCode = 403;
+        body = {
+          'code': 'ACCOUNT_SUSPENDED',
+          'message': 'RAW_SERVER_INTERNAL_TEXT',
+          'reason': 'role removed',
+        };
+      } else {
+        body = {'message': 'OTP sent', 'developmentOtp': '123456'};
+      }
+    } else if (path.contains('/api/auth/otp/verify')) {
+      if (suspendOnVerify) {
+        statusCode = 403;
+        body = {
+          'code': 'ACCOUNT_SUSPENDED',
+          'message': 'RAW_SERVER_INTERNAL_TEXT',
+          'reason': 'Manual audit review',
+        };
+      } else {
+        body = {
+          'token': 'tok-1',
+          'refreshToken': 'ref-1',
+          'id': 'f-1',
+          'role': 'FARMER',
+          'name': 'रामराव पाटील',
+          'mobile': '9876543210',
+          'district': 'Ahmednagar',
+          'taluka': 'Rahuri',
+          'village': 'राहुरी',
+          'onboardingCompleted': true,
+        };
+      }
     } else if (path.contains('/api/auth/register')) {
       registrationRequested = true;
       body = {'token': 'test-token', 'user': {}};
@@ -190,7 +224,7 @@ class _MockDioAdapter implements HttpClientAdapter {
 
     return ResponseBody.fromString(
       jsonEncode(body),
-      200,
+      statusCode,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
@@ -680,5 +714,62 @@ void main() {
 
     expect(find.text('New'), findsOneWidget);
     expect(find.text('•'), findsNothing);
+  });
+
+  testWidgets(
+      'LoginScreen shows suspended banner and hides OTP field on 403 ACCOUNT_SUSPENDED from OTP request',
+      (
+    tester,
+  ) async {
+    final adapter = DioClient.instance.dio.httpClientAdapter as _MockDioAdapter;
+    adapter.suspendOnRequest = true;
+    await tester.pumpWidget(
+      _wrapTestApp(const LoginScreen(), locale: const Locale('mr')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('login_mobile_field')),
+      '9876543210',
+    );
+    await tester.tap(find.byKey(const Key('send_otp_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('खाते निलंबित आहे'), findsOneWidget);
+    expect(find.text('RAW_SERVER_INTERNAL_TEXT'), findsNothing);
+    expect(find.byKey(const Key('otp_box_0')), findsNothing);
+    expect(
+      find.widgetWithText(TextField, '9876543210'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+      'LoginScreen clears OTP step and shows suspended banner on 403 ACCOUNT_SUSPENDED from OTP verify',
+      (
+    tester,
+  ) async {
+    final adapter = DioClient.instance.dio.httpClientAdapter as _MockDioAdapter;
+    adapter.suspendOnVerify = true;
+    await tester.pumpWidget(
+      _wrapTestApp(const LoginScreen(), locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('login_mobile_field')),
+      '9876543210',
+    );
+    await tester.tap(find.byKey(const Key('send_otp_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('otp_box_0')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('otp_box_0')), '123456');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Account suspended'), findsOneWidget);
+    expect(find.text('Manual audit review'), findsOneWidget);
+    expect(find.text('RAW_SERVER_INTERNAL_TEXT'), findsNothing);
+    expect(find.byKey(const Key('otp_box_0')), findsNothing);
   });
 }

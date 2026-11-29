@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/auth/auth_store.dart';
 import '../../core/design/spacing.dart';
-import '../../core/design/tokens.g.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/motion/reduced_motion_provider.dart';
@@ -72,6 +71,29 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
+  String? _resolveSuspensionReason(BuildContext context, ApiError err) {
+    final raw = err.reason?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    if (raw.toLowerCase() == 'role removed') {
+      return AppLocalizations.of(context).suspendedReasonRoleRemoved;
+    }
+    return raw;
+  }
+
+  void _activateSuspendedBanner(BuildContext context, ApiError err) {
+    for (final c in _otpCtrls) {
+      c.clear();
+    }
+    _countdownTimer?.cancel();
+    setState(() {
+      _loading = false;
+      _otpStep = false;
+      _suspended = true;
+      _suspendedReason = _resolveSuspensionReason(context, err);
+      _errorText = null;
+    });
+  }
+
   Future<void> _sendOtp() async {
     final l10n = AppLocalizations.of(context);
     final mobile = _mobileCtrl.text.trim();
@@ -99,16 +121,13 @@ class _LoginScreenState extends State<LoginScreen> {
       });
     } on ApiError catch (err) {
       if (!mounted) return;
+      if (err.code == 'ACCOUNT_SUSPENDED') {
+        _activateSuspendedBanner(context, err);
+        return;
+      }
       final isMarathi = AppSettingsScope.of(context).isMarathi;
       setState(() {
         _loading = false;
-        if (err.code == 'ACCOUNT_SUSPENDED') {
-          _suspended = true;
-          _suspendedReason =
-              err.reason ?? err.localizedMessage(isMarathi: isMarathi);
-          _errorText = null;
-          return;
-        }
         _errorText = err.localizedMessage(isMarathi: isMarathi);
       });
     } catch (_) {
@@ -146,6 +165,10 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } on ApiError catch (err) {
       if (!mounted) return;
+      if (err.code == 'ACCOUNT_SUSPENDED') {
+        _activateSuspendedBanner(context, err);
+        return;
+      }
       final isMarathi = AppSettingsScope.of(context).isMarathi;
       setState(() {
         _loading = false;
@@ -266,9 +289,26 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   AppSpacing.gapXs,
                                   Text(
-                                    _suspendedReason!,
+                                    const ApiError(
+                                      code: 'ACCOUNT_SUSPENDED',
+                                      message: '',
+                                    ).localizedMessage(
+                                      isMarathi: settings.isMarathi,
+                                    ),
                                     style: AppTextStyles.body(context),
                                   ),
+                                  if (_suspendedReason != null &&
+                                      _suspendedReason!.isNotEmpty) ...[
+                                    AppSpacing.gapXs,
+                                    Text(
+                                      _suspendedReason!,
+                                      style: AppTextStyles.caption(
+                                        context,
+                                        color: context.fcInk,
+                                        weight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                   AppSpacing.gapMd,
                                   const CallAssistanceButton(),
                                 ],

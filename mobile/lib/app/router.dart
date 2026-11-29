@@ -17,6 +17,7 @@ import '../features/market/market_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/polls/polls_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/support/support_request_screen.dart';
 import '../features/updates/update_detail_screen.dart';
 import '../features/updates/updates_models.dart';
 import '../features/updates/updates_screen.dart';
@@ -42,6 +43,8 @@ GoRouter createAppRouter({
       if (!settings.languageSelected && loc != '/language') {
         return '/language';
       }
+
+      if (loc == '/contact-us') return null;
 
       if (!auth.isAuthenticated) {
         if (loc == '/language' || loc == '/login') return null;
@@ -112,6 +115,14 @@ GoRouter createAppRouter({
           key: state.pageKey,
           context: context,
           child: const LoginScreen(),
+        ),
+        GoRoute(
+          path: '/contact-us',
+          pageBuilder: (context, state) => buildFcPushPage(
+            key: state.pageKey,
+            context: context,
+            child: const SupportRequestScreen(),
+          ),
         ),
       ),
       GoRoute(

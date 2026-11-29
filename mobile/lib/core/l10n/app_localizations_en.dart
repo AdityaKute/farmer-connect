@@ -49,6 +49,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSuspendedTitle => 'Account suspended';
 
   @override
+  String get suspendedReasonRoleRemoved =>
+      'Suspended because this account category was discontinued.';
+
+  @override
   String get supportCallNow => 'Call support';
 
   @override
@@ -60,6 +64,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportPhoneDisplay => '+91 93263 85515';
+
+  @override
+  String get supportTitle => 'Contact support';
+
+  @override
+  String get supportSubtitle =>
+      'Tell us what happened and our team will follow up.';
+
+  @override
+  String get supportCategory => 'Request type';
+
+  @override
+  String get supportCategoryAccount => 'Account';
+
+  @override
+  String get supportCategoryPrices => 'Market prices';
+
+  @override
+  String get supportCategoryApp => 'App issue';
+
+  @override
+  String get supportCategoryOther => 'Other';
+
+  @override
+  String get supportName => 'Your name';
+
+  @override
+  String get supportNameInvalid =>
+      'Enter a name between 2 and 80 characters.';
+
+  @override
+  String get supportMobile => 'Mobile number';
+
+  @override
+  String get supportMobileInvalid =>
+      'Enter a valid 10-digit Indian mobile number.';
+
+  @override
+  String get supportSubject => 'Subject';
+
+  @override
+  String get supportSubjectInvalid =>
+      'Enter a subject between 1 and 60 characters.';
+
+  @override
+  String get supportMessage => 'How can we help?';
+
+  @override
+  String get supportMessageInvalid =>
+      'Enter a message between 10 and 1,000 characters.';
+
+  @override
+  String get supportSubmit => 'Send support request';
+
+  @override
+  String get supportTicketSent => 'Request sent';
+
+  @override
+  String get supportReference => 'Reference';
+
+  @override
+  String get supportRateLimited =>
+      'Too many requests. Please try again in one hour.';
+
+  @override
+  String get supportCallPrompt => 'Need immediate help?';
+
+  @override
+  String get backAction => 'Back';
+
+  @override
+  String get closeAction => 'Close';
 
   @override
   String get loginSubtitle =>
