@@ -233,15 +233,17 @@ class _MockDioAdapter implements HttpClientAdapter {
         if (raw.containsKey('irrigation')) {
           onboardingUserState['irrigation'] = raw['irrigation'];
         }
-        final hasReq =
-            (onboardingUserState['fullName']?.toString().trim().isNotEmpty ??
-                    false) &&
-                (onboardingUserState['district']?.toString().trim().isNotEmpty ??
-                    false) &&
-                (onboardingUserState['taluka']?.toString().trim().isNotEmpty ??
-                    false) &&
-                (onboardingUserState['village']?.toString().trim().isNotEmpty ??
-                    false);
+        final hasReq = (onboardingUserState['fullName']
+                    ?.toString()
+                    .trim()
+                    .isNotEmpty ??
+                false) &&
+            (onboardingUserState['district']?.toString().trim().isNotEmpty ??
+                false) &&
+            (onboardingUserState['taluka']?.toString().trim().isNotEmpty ??
+                false) &&
+            (onboardingUserState['village']?.toString().trim().isNotEmpty ??
+                false);
         onboardingUserState['onboarding_completed'] = hasReq;
         body = Map<String, dynamic>.from(onboardingUserState);
       } else {
@@ -421,6 +423,20 @@ void main() {
             AnimatedProgressBar(progress: -0.2),
           ],
         ),
+      ),
+    );
+    expect(find.bySemanticsLabel('१००%'), findsOneWidget);
+    expect(find.bySemanticsLabel('०%'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _wrapTestApp(
+        const Column(
+          children: [
+            AnimatedProgressBar(progress: 1.5),
+            AnimatedProgressBar(progress: -0.2),
+          ],
+        ),
+        locale: const Locale('en'),
       ),
     );
     expect(find.bySemanticsLabel('100%'), findsOneWidget);
@@ -652,9 +668,12 @@ void main() {
     expect(find.text('१ / ७'), findsOneWidget);
     final submitFinder = find.byKey(const Key('onboarding_submit_button'));
     expect(
-      tester.widget<ElevatedButton>(
-        find.descendant(of: submitFinder, matching: find.byType(ElevatedButton)),
-      ).onPressed,
+      tester
+          .widget<ElevatedButton>(
+            find.descendant(
+                of: submitFinder, matching: find.byType(ElevatedButton)),
+          )
+          .onPressed,
       isNull,
     );
 
@@ -712,7 +731,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('४ / ७'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byKey(const Key('onboarding_village_field'))).controller?.text,
+      tester
+          .widget<TextField>(find.byKey(const Key('onboarding_village_field')))
+          .controller
+          ?.text,
       'राहुरी खुर्द',
     );
     await tester.tap(submitFinder);
@@ -910,7 +932,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ठिबक सिंचन'), findsOneWidget);
+    expect(find.text('Drip irrigation'), findsOneWidget);
 
     await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
@@ -1098,5 +1120,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ContactUsScreen), findsOneWidget);
+  });
+
+  testWidgets('Marathi and English locales isolate script, digits, and currency', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrapTestApp(const DashboardScreen(), locale: const Locale('mr')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('सोयाबीन'), findsOneWidget);
+    expect(find.text('₹४,८६०'), findsOneWidget);
+    expect(find.text('+२.४%'), findsOneWidget);
+    expect(find.text('Soybean'), findsNothing);
+
+    await tester.pumpWidget(
+      _wrapTestApp(const DashboardScreen(), locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Soybean'), findsOneWidget);
+    expect(find.text('₹4,860'), findsOneWidget);
+    expect(find.text('+2.4%'), findsOneWidget);
+    expect(find.text('Weather'), findsOneWidget);
+    expect(find.text('सोयाबीन'), findsNothing);
   });
 }

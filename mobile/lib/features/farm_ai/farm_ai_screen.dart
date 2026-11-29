@@ -489,8 +489,8 @@ class _FarmAiScreenState extends State<FarmAiScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const FcBadge(
-                                      label: 'Farm AI',
+                                    FcBadge(
+                                      label: l10n.navAi,
                                       tone: FcBadgeTone.mint,
                                       icon: Icons.auto_awesome_outlined,
                                     ),

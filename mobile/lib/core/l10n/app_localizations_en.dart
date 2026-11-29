@@ -172,7 +172,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String resendOtpIn(int seconds) {
+  String resendOtpIn(String seconds) {
     return 'Resend in ${seconds}s';
   }
 
@@ -360,12 +360,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pollClosed => 'Closed';
 
   @override
-  String totalVotes(int count) {
+  String totalVotes(String count) {
     return '$count votes';
   }
 
   @override
-  String daysLeft(int days) {
+  String daysLeft(String days) {
     return '${days}d left';
   }
 
@@ -382,7 +382,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String contributorsCount(int count) {
+  String contributorsCount(String count) {
     return '$count contributors';
   }
 
@@ -625,4 +625,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingLandInvalid =>
       'Enter a land area between 0 and 500 acres.';
+
+  @override
+  String get farmerRoleBadge => 'Farmer';
+
+  @override
+  String acresShort(String acres) {
+    return '$acres ac';
+  }
+
+  @override
+  String get langShortMr => 'MR';
+
+  @override
+  String get langShortEn => 'EN';
+
+  @override
+  String get defaultBadge => 'Default';
+
+  @override
+  String devOtpBadge(String otp) {
+    return 'Dev OTP: $otp';
+  }
+
+  @override
+  String get paymentMethodUpi => 'UPI';
+
+  @override
+  String get paymentMethodCard => 'Card';
+
+  @override
+  String get minContributionAmount => 'Minimum ₹50 contribution required';
+
+  @override
+  String optionVotesSummary(String pct, String votes) {
+    return '$pct% ($votes)';
+  }
+
+  @override
+  String rupeesAmount(String amount) {
+    return '₹$amount';
+  }
+
+  @override
+  String percentLabel(String pct) {
+    return '$pct%';
+  }
 }

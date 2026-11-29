@@ -47,6 +47,19 @@ abstract final class FarmerCatalog {
     'Niphad': 'निफाड',
     'Baramati': 'बारामती',
     'Ausa': 'औसा',
+    'Lasalgaon': 'लासलगाव',
+    'Sinnar': 'सिन्नर',
+    'Junnar': 'जुन्नर',
+    'Latur': 'लातूर',
+  };
+
+  static const Map<String, String> _updateCategoryEn = {
+    'बाजारभाव': 'Market Prices',
+    'हवामान': 'Weather',
+    'योजना': 'Government Schemes',
+    'पीक सल्ला': 'Crop Advisory',
+    'पाणी / सिंचन': 'Water & Irrigation',
+    'निविष्ठा / बियाणे': 'Inputs & Seeds',
   };
 
   static const List<BilingualItem> crops = [
@@ -87,6 +100,12 @@ abstract final class FarmerCatalog {
     final trimmed = raw.trim();
     if (!isMarathi) return trimmed;
     return _talukaMr[trimmed] ?? trimmed;
+  }
+
+  static String updateCategoryLabel(String raw, {required bool isMarathi}) {
+    final trimmed = raw.trim();
+    if (isMarathi) return trimmed;
+    return _updateCategoryEn[trimmed] ?? trimmed;
   }
 
   static String irrigationLabel(String raw, {required bool isMarathi}) {

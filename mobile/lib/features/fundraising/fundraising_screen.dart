@@ -2,9 +2,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/dio_client.dart';
+import '../../core/config/farmer_catalog.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 import '../../shared/animations/staggered_reveal.dart';
 import '../../shared/widgets/empty_state.dart';
@@ -190,7 +192,10 @@ class _FundraisingScreenState extends State<FundraisingScreen> {
                                                   icon: Icons.verified_rounded,
                                                 ),
                                               FcBadge(
-                                                label: _items[i].location,
+                                                label: FarmerCatalog.talukaLabel(
+                                                  _items[i].location,
+                                                  isMarathi: isMarathi,
+                                                ),
                                                 tone: FcBadgeTone.neutral,
                                               ),
                                             ],
@@ -213,11 +218,20 @@ class _FundraisingScreenState extends State<FundraisingScreen> {
                                             value: _items[i].raisedAmount,
                                             max: _items[i].goalAmount,
                                             leadingText: l10n.raisedOfGoal(
-                                              '${_items[i].raisedAmount}',
-                                              '${_items[i].goalAmount}',
+                                              formatIndianNumber(
+                                                _items[i].raisedAmount,
+                                                isMarathi: isMarathi,
+                                              ),
+                                              formatIndianNumber(
+                                                _items[i].goalAmount,
+                                                isMarathi: isMarathi,
+                                              ),
                                             ),
                                             trailingText: l10n.contributorsCount(
-                                              _items[i].contributorCount,
+                                              formatIndianNumber(
+                                                _items[i].contributorCount,
+                                                isMarathi: isMarathi,
+                                              ),
                                             ),
                                           ),
                                         ],

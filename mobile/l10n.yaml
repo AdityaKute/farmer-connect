@@ -3,6 +3,7 @@ template-arb-file: app_mr.arb
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
 nullable-getter: false
+untranslated-messages-file: build/untranslated_messages.txt
 preferred-supported-locales:
   - mr
   - en

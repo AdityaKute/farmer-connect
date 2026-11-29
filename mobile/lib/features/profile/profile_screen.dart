@@ -2,9 +2,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/auth/auth_store.dart';
+import '../../core/config/farmer_catalog.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 import '../../shared/widgets/fc_badge.dart';
 import '../../shared/widgets/fc_bottom_sheet.dart';
@@ -37,6 +39,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final settings = AppSettingsScope.of(context);
     final user = auth.user;
 
+    final isMarathi = settings.isMarathi;
+
     return ListView(
       padding: AppSpacing.pagePadding,
       children: [
@@ -62,9 +66,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(user.name, style: AppTextStyles.title(context)),
                           Text(
-                            '+91 ${user.mobile}',
+                            user.fullName?.isNotEmpty == true
+                                ? user.fullName!
+                                : user.name,
+                            style: AppTextStyles.title(context),
+                          ),
+                          Text(
+                            '+${formatLocaleDigits('91', isMarathi: isMarathi)} ${formatLocaleDigits(user.mobile, isMarathi: isMarathi)}',
                             style: AppTextStyles.caption(
                               context,
                               color: context.fcMuted,
@@ -73,7 +82,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     ),
-                    const FcBadge(label: 'FARMER', tone: FcBadgeTone.mint),
+                    FcBadge(
+                      label: l10n.farmerRoleBadge,
+                      tone: FcBadgeTone.mint,
+                    ),
                   ],
                 ),
                 AppSpacing.gapMd,
@@ -83,19 +95,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     if (user.district != null)
                       FcBadge(
-                        label: '${user.taluka ?? ''}, ${user.district}',
+                        label: [
+                          if (user.taluka != null && user.taluka!.isNotEmpty)
+                            FarmerCatalog.talukaLabel(
+                              user.taluka!,
+                              isMarathi: isMarathi,
+                            ),
+                          FarmerCatalog.districtLabel(
+                            user.district!,
+                            isMarathi: isMarathi,
+                          ),
+                        ].join(', '),
                         tone: FcBadgeTone.blue,
                       ),
                     if (user.crops != null && user.crops!.isNotEmpty)
-                      FcBadge(label: user.crops!, tone: FcBadgeTone.mint),
+                      FcBadge(
+                        label: FarmerCatalog.cropsDisplay(
+                          user.crops!,
+                          isMarathi: isMarathi,
+                        ),
+                        tone: FcBadgeTone.mint,
+                      ),
                     if (user.landAcres != null)
                       FcBadge(
-                        label: '${user.landAcres} ac',
+                        label: l10n.acresShort(
+                          formatLocaleDigits(
+                            user.landAcres!,
+                            isMarathi: isMarathi,
+                          ),
+                        ),
                         tone: FcBadgeTone.amber,
                       ),
                     if (user.irrigation != null && user.irrigation!.isNotEmpty)
                       FcBadge(
-                        label: user.irrigation!,
+                        label: FarmerCatalog.irrigationLabel(
+                          user.irrigation!,
+                          isMarathi: isMarathi,
+                        ),
                         tone: FcBadgeTone.neutral,
                         icon: Icons.water_drop_outlined,
                       ),
@@ -125,9 +161,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   settings.isMarathi ? l10n.langMarathi : l10n.langEnglish,
                 ),
                 trailing: SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'mr', label: Text('म')),
-                    ButtonSegment(value: 'en', label: Text('EN')),
+                  segments: [
+                    ButtonSegment(value: 'mr', label: Text(l10n.langShortMr)),
+                    ButtonSegment(value: 'en', label: Text(l10n.langShortEn)),
                   ],
                   selected: {settings.locale.languageCode},
                   onSelectionChanged: (sel) => settings.setLocale(sel.first),

@@ -133,10 +133,10 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
         context: context,
         builder: (ctx) {
           final dialogL10n = AppLocalizations.of(ctx);
+          final referenceLine = '${dialogL10n.supportReference}: $reference';
           return AlertDialog(
             title: Text(dialogL10n.supportTicketSent),
-            content:
-                SelectableText('${dialogL10n.supportReference}: $reference'),
+            content: SelectableText(referenceLine),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),

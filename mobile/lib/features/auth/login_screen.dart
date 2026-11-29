@@ -7,6 +7,7 @@ import '../../core/auth/auth_store.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 import '../../shared/widgets/fc_badge.dart';
 import '../../shared/widgets/fc_buttons.dart';
@@ -218,6 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final settings = AppSettingsScope.of(context);
+    final isMarathi = settings.isMarathi;
 
     return Scaffold(
       backgroundColor: context.fcBackground,
@@ -253,7 +255,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       FcGhostButton(
-                        label: settings.isMarathi ? 'EN' : 'मराठी',
+                        label: settings.isMarathi
+                            ? l10n.langShortEn
+                            : l10n.langShortMr,
                         onPressed: () => settings.setLocale(
                           settings.isMarathi ? 'en' : 'mr',
                         ),
@@ -265,7 +269,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   AppSpacing.gapXs,
                   Text(
                     _otpStep
-                        ? l10n.otpSentTo(_mobileCtrl.text.trim())
+                        ? l10n.otpSentTo(
+                            formatLocaleDigits(
+                              _mobileCtrl.text.trim(),
+                              isMarathi: isMarathi,
+                            ),
+                          )
                         : l10n.loginSubtitle,
                     style: AppTextStyles.body(context, color: context.fcMuted),
                   ),
@@ -373,7 +382,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               if (_devOtpHint != null &&
                                   _devOtpHint!.isNotEmpty)
                                 FcBadge(
-                                  label: 'Dev OTP: $_devOtpHint',
+                                  label: l10n.devOtpBadge(
+                                    formatLocaleDigits(
+                                      _devOtpHint!,
+                                      isMarathi: settings.isMarathi,
+                                    ),
+                                  ),
                                   tone: FcBadgeTone.mint,
                                 ),
                             ],
@@ -448,7 +462,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               FcGhostButton(
                                 label: _resendSeconds > 0
-                                    ? l10n.resendOtpIn(_resendSeconds)
+                                    ? l10n.resendOtpIn(
+                                        formatLocaleDigits(
+                                          _resendSeconds,
+                                          isMarathi: isMarathi,
+                                        ),
+                                      )
                                     : l10n.resendOtp,
                                 onPressed: _resendSeconds > 0 || _loading
                                     ? null

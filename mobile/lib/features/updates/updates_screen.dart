@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/dio_client.dart';
+import '../../core/config/farmer_catalog.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -184,7 +185,14 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: ChoiceChip(
-                    label: Text(cat == 'सर्व' ? l10n.allFilter : cat),
+                    label: Text(
+                      cat == 'सर्व'
+                          ? l10n.allFilter
+                          : FarmerCatalog.updateCategoryLabel(
+                              cat,
+                              isMarathi: isMarathi,
+                            ),
+                    ),
                     selected: _category == cat,
                     onSelected: (_) {
                       setState(() => _category = cat);
@@ -286,6 +294,7 @@ class _UpdateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMarathi = AppSettingsScope.of(context).isMarathi;
     return Hero(
       tag: 'update-${item.id}',
       child: Material(
@@ -300,7 +309,7 @@ class _UpdateCard extends StatelessWidget {
                 runSpacing: AppSpacing.xs,
                 children: [
                   FcBadge(
-                    label: item.category,
+                    label: item.displayCategory(isMarathi: isMarathi),
                     tone: toneForString(item.tone),
                   ),
                   if (item.urgent)
@@ -312,17 +321,23 @@ class _UpdateCard extends StatelessWidget {
                 ],
               ),
               AppSpacing.gapSm,
-              Text(item.title, style: AppTextStyles.title(context)),
+              Text(
+                item.displayTitle(isMarathi: isMarathi),
+                style: AppTextStyles.title(context),
+              ),
               AppSpacing.gapXs,
               Text(
-                item.summary,
+                item.displaySummary(isMarathi: isMarathi),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.body(context, color: context.fcMuted),
               ),
               AppSpacing.gapSm,
               Text(
-                item.location,
+                FarmerCatalog.districtLabel(
+                  item.location,
+                  isMarathi: isMarathi,
+                ),
                 style: AppTextStyles.caption(context, color: context.fcMuted),
               ),
             ],

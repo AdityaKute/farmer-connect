@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/dio_client.dart';
 import '../../core/auth/auth_store.dart';
+import '../../core/config/farmer_catalog.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 import '../../shared/animations/count_up.dart';
 import '../../shared/animations/staggered_reveal.dart';
@@ -32,7 +34,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   ApiError? _error;
 
   String _farmerName = '';
-  String _locationText = '';
+  String _village = '';
+  String _taluka = '';
+  String _district = '';
   Map<String, dynamic> _weather = const {};
   List<MarketRateItem> _highlights = const [];
   List<UpdateItem> _updates = const [];
@@ -84,7 +88,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       setState(() {
         _farmerName =
             (data['farmer'] ?? AuthStore.instance.user?.name ?? '').toString();
-        _locationText = [v, t, d].where((s) => s.isNotEmpty).join(' • ');
+        _village = v;
+        _taluka = t;
+        _district = d;
         _weather = weatherData;
         _highlights = rawMarket
             .whereType<Map<String, dynamic>>()
@@ -123,7 +129,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final isMarathi = AppSettingsScope.of(context).isMarathi;
     final userName = _farmerName.isNotEmpty
         ? _farmerName
-        : (AuthScope.of(context).user?.name ?? 'शेतकरी');
+        : (AuthScope.of(context).user?.name ?? l10n.farmerRoleBadge);
+    final locationText = [
+      _village,
+      if (_taluka.isNotEmpty)
+        FarmerCatalog.talukaLabel(_taluka, isMarathi: isMarathi),
+      if (_district.isNotEmpty)
+        FarmerCatalog.districtLabel(_district, isMarathi: isMarathi),
+    ].where((s) => s.isNotEmpty).join(' • ');
 
     return RefreshIndicator(
       color: context.fcPrimary,
@@ -133,7 +146,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         padding: AppSpacing.pagePadding,
         children: [
           Text(l10n.greeting(userName), style: AppTextStyles.heading(context)),
-          if (_locationText.isNotEmpty) ...[
+          if (locationText.isNotEmpty) ...[
             AppSpacing.gapXs,
             Row(
               children: [
@@ -142,7 +155,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    _locationText,
+                    locationText,
                     style:
                         AppTextStyles.caption(context, color: context.fcMuted),
                   ),
@@ -232,7 +245,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       color: Colors.white),
                                 ),
                                 Text(
-                                  (_weather['wind'] ?? '').toString(),
+                                  formatLocaleDigits(
+                                    (_weather['wind'] ?? '').toString(),
+                                    isMarathi: isMarathi,
+                                  ),
                                   style: AppTextStyles.caption(
                                     context,
                                     color: Colors.white70,
@@ -372,7 +388,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 style: AppTextStyles.title(context),
                               ),
                               Text(
-                                _highlights[i].marketName,
+                                _highlights[i]
+                                    .displayMarket(isMarathi: isMarathi),
                                 style: AppTextStyles.caption(
                                   context,
                                   color: context.fcMuted,
@@ -393,7 +410,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                             FcBadge(
-                              label: _highlights[i].changePct,
+                              label: formatLocaleDigits(
+                                _highlights[i].changePct,
+                                isMarathi: isMarathi,
+                              ),
                               tone: _highlights[i].isNegative
                                   ? FcBadgeTone.red
                                   : FcBadgeTone.mint,
@@ -441,17 +461,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         FcBadge(
-                          label: _updates[i].category,
+                          label: _updates[i]
+                              .displayCategory(isMarathi: isMarathi),
                           tone: toneForString(_updates[i].tone),
                         ),
                         AppSpacing.gapSm,
                         Text(
-                          _updates[i].title,
+                          _updates[i].displayTitle(isMarathi: isMarathi),
                           style: AppTextStyles.title(context),
                         ),
                         AppSpacing.gapXs,
                         Text(
-                          _updates[i].summary,
+                          _updates[i].displaySummary(isMarathi: isMarathi),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.caption(

@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/dio_client.dart';
+import '../../core/config/farmer_catalog.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -153,7 +154,9 @@ class _UpdateDetailScreenState extends State<UpdateDetailScreen> {
                                   runSpacing: AppSpacing.xs,
                                   children: [
                                     FcBadge(
-                                      label: update.category,
+                                      label: update.displayCategory(
+                                        isMarathi: isMarathi,
+                                      ),
                                       tone: toneForString(update.tone),
                                     ),
                                     if (update.urgent)
@@ -166,12 +169,15 @@ class _UpdateDetailScreenState extends State<UpdateDetailScreen> {
                                 ),
                                 AppSpacing.gapMd,
                                 Text(
-                                  update.title,
+                                  update.displayTitle(isMarathi: isMarathi),
                                   style: AppTextStyles.heading(context),
                                 ),
                                 AppSpacing.gapXs,
                                 Text(
-                                  update.location,
+                                  FarmerCatalog.districtLabel(
+                                    update.location,
+                                    isMarathi: isMarathi,
+                                  ),
                                   style: AppTextStyles.caption(
                                     context,
                                     color: context.fcMuted,
@@ -179,7 +185,7 @@ class _UpdateDetailScreenState extends State<UpdateDetailScreen> {
                                 ),
                                 AppSpacing.gapBase,
                                 Text(
-                                  update.summary,
+                                  update.displaySummary(isMarathi: isMarathi),
                                   style: AppTextStyles.body(context),
                                 ),
                               ],

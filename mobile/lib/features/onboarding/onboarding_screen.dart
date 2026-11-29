@@ -177,8 +177,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         }(),
       4 => _selectedCrops.isNotEmpty,
       5 => _parsedLandAcres != null,
-      6 => _selectedIrrigation != null &&
-          _selectedIrrigation!.trim().isNotEmpty,
+      6 =>
+        _selectedIrrigation != null && _selectedIrrigation!.trim().isNotEmpty,
       _ => false,
     };
   }
@@ -206,7 +206,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _submitStep() async {
-    if (_submitting || !_isCurrentStepValid) return;
+    if (_submitting) return;
+    if (!_isCurrentStepValid) {
+      final (prompt, _) = _copyForStep(AppLocalizations.of(context));
+      setState(() => _apiErrorText = prompt);
+      return;
+    }
     setState(() {
       _submitting = true;
       _apiErrorText = null;
@@ -224,12 +229,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _submitting = false;
         _apiErrorText = err.localizedMessage(isMarathi: isMarathi);
       });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _apiErrorText = AppLocalizations.of(context).errorGeneric;
-      });
+    } finally {
+      if (mounted && _submitting) {
+        setState(() => _submitting = false);
+      }
     }
   }
 
@@ -324,9 +327,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 1:
         return DropdownButtonFormField<String>(
           key: const Key('onboarding_district_field'),
-          initialValue: _districts.contains(_selectedDistrict)
-              ? _selectedDistrict
-              : null,
+          initialValue:
+              _districts.contains(_selectedDistrict) ? _selectedDistrict : null,
           isExpanded: true,
           hint: Text(l10n.onboardingStep2Input),
           items: _districts
@@ -362,7 +364,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         final talukas = _talukasForDistrict;
         return DropdownButtonFormField<String>(
           key: const Key('onboarding_taluka_field'),
-          initialValue: talukas.contains(_selectedTaluka) ? _selectedTaluka : null,
+          initialValue:
+              talukas.contains(_selectedTaluka) ? _selectedTaluka : null,
           isExpanded: true,
           hint: Text(l10n.onboardingStep3Input),
           items: talukas
@@ -420,10 +423,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         );
       case 5:
         final rawText = _acresCtrl.text.trim();
-        final invalidMsg =
-            rawText.isNotEmpty && _parsedLandAcres == null
-                ? l10n.onboardingLandInvalid
-                : null;
+        final invalidMsg = rawText.isNotEmpty && _parsedLandAcres == null
+            ? l10n.onboardingLandInvalid
+            : null;
         return TextField(
           key: const Key('onboarding_acres_field'),
           controller: _acresCtrl,
@@ -573,7 +575,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           key: const Key('onboarding_submit_button'),
                           label: l10n.onboardingSubmit,
                           loading: _submitting,
-                          onPressed: _submitting || !_isCurrentStepValid
+                          onPressed: (_submitting || !_isCurrentStepValid)
                               ? null
                               : _submitStep,
                         ),

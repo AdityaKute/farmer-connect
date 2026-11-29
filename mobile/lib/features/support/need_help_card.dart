@@ -22,12 +22,12 @@ class NeedHelpCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E5E3A),
+              color: AppColorTokens.green800,
               borderRadius: BorderRadius.circular(AppRadiusTokens.sm),
             ),
             child: const Icon(
               Icons.support_agent_rounded,
-              color: Color(0xFFFFD700),
+              color: AppColorTokens.amber,
             ),
           ),
           AppSpacing.gapMd,

@@ -57,6 +57,13 @@
   "otpLabel": "Enter 6-digit OTP",
   "otpSentTo": "OTP sent to +91 {mobile}",
   "resendOtpIn": "Resend in {seconds}s",
+  "@resendOtpIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
   "resendOtp": "Resend OTP",
   "verifyOtp": "Verify & Sign In",
   "changeNumber": "Change mobile number",
@@ -116,11 +123,32 @@
   "votedBadge": "Voted",
   "pollClosed": "Closed",
   "totalVotes": "{count} votes",
+  "@totalVotes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "daysLeft": "{days}d left",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "fundraisingTitle": "Farmer Relief Campaigns",
   "fundraisingSubtitle": "Direct transparent support for farming families in need.",
   "raisedOfGoal": "₹{raised} raised of ₹{goal}",
   "contributorsCount": "{count} contributors",
+  "@contributorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "contributeNow": "Contribute",
   "amountRupees": "Amount (₹)",
   "paymentMethod": "Payment Method",
@@ -195,5 +223,55 @@
   "onboardingStep7Why": "For water-management advice.",
   "onboardingNameInvalid": "Enter a full name between 2 and 80 characters.",
   "onboardingVillageInvalid": "Enter your village name to continue.",
-  "onboardingLandInvalid": "Enter a land area between 0 and 500 acres."
+  "onboardingLandInvalid": "Enter a land area between 0 and 500 acres.",
+  "farmerRoleBadge": "Farmer",
+  "acresShort": "{acres} ac",
+  "@acresShort": {
+    "placeholders": {
+      "acres": {
+        "type": "String"
+      }
+    }
+  },
+  "langShortMr": "MR",
+  "langShortEn": "EN",
+  "defaultBadge": "Default",
+  "devOtpBadge": "Dev OTP: {otp}",
+  "@devOtpBadge": {
+    "placeholders": {
+      "otp": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMethodUpi": "UPI",
+  "paymentMethodCard": "Card",
+  "minContributionAmount": "Minimum ₹50 contribution required",
+  "optionVotesSummary": "{pct}% ({votes})",
+  "@optionVotesSummary": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "votes": {
+        "type": "String"
+      }
+    }
+  },
+  "rupeesAmount": "₹{amount}",
+  "@rupeesAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "percentLabel": "{pct}%",
+  "@percentLabel": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  }
 }

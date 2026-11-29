@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/dio_client.dart';
+import '../../core/config/farmer_catalog.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 import '../../shared/animations/staggered_reveal.dart';
 import '../../shared/widgets/empty_state.dart';
@@ -233,6 +235,7 @@ class _PollsScreenState extends State<PollsScreen> {
     PollItem poll,
     AppLocalizations l10n,
   ) {
+    final isMarathi = AppSettingsScope.of(context).isMarathi;
     final showResults = poll.voted || poll.closed;
     final selected = poll.selectedOptionId ?? _pendingChoices[poll.id];
 
@@ -244,13 +247,24 @@ class _PollsScreenState extends State<PollsScreen> {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
             children: [
-              FcBadge(label: poll.district, tone: FcBadgeTone.blue),
+              FcBadge(
+                label: FarmerCatalog.districtLabel(
+                  poll.district,
+                  isMarathi: isMarathi,
+                ),
+                tone: FcBadgeTone.blue,
+              ),
               if (poll.closed)
                 FcBadge(label: l10n.pollClosed, tone: FcBadgeTone.red)
               else if (poll.voted)
                 FcBadge(label: l10n.votedBadge, tone: FcBadgeTone.mint)
               else
-                FcBadge(label: l10n.daysLeft(poll.daysLeft), tone: FcBadgeTone.amber),
+                FcBadge(
+                  label: l10n.daysLeft(
+                    formatIndianNumber(poll.daysLeft, isMarathi: isMarathi),
+                  ),
+                  tone: FcBadgeTone.amber,
+                ),
             ],
           ),
           AppSpacing.gapSm,
@@ -272,8 +286,15 @@ class _PollsScreenState extends State<PollsScreen> {
                         value: opt.votes,
                         max: poll.totalVotes > 0 ? poll.totalVotes : 1,
                         leadingText: opt.label,
-                        trailingText:
-                            '${poll.totalVotes > 0 ? ((opt.votes / poll.totalVotes) * 100).round() : 0}% (${opt.votes})',
+                        trailingText: l10n.optionVotesSummary(
+                          formatLocaleDigits(
+                            poll.totalVotes > 0
+                                ? ((opt.votes / poll.totalVotes) * 100).round()
+                                : 0,
+                            isMarathi: isMarathi,
+                          ),
+                          formatIndianNumber(opt.votes, isMarathi: isMarathi),
+                        ),
                       ),
                     )
                   : InkWell(
@@ -335,7 +356,9 @@ class _PollsScreenState extends State<PollsScreen> {
           ] else ...[
             AppSpacing.gapXs,
             Text(
-              l10n.totalVotes(poll.totalVotes),
+              l10n.totalVotes(
+                formatIndianNumber(poll.totalVotes, isMarathi: isMarathi),
+              ),
               style: AppTextStyles.caption(context, color: context.fcMuted),
             ),
           ],

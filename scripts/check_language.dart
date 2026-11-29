@@ -3,18 +3,14 @@ import 'dart:io';
 
 void main() {
   final root = File.fromUri(Platform.script).absolute.parent.parent;
-  final l10nDir = Directory.fromUri(
-    Uri.file(
-      '${root.path}${Platform.pathSeparator}mobile${Platform.pathSeparator}lib${Platform.pathSeparator}core${Platform.pathSeparator}l10n',
-    ),
-  );
-  final marathi = _readArb(
-    File('${l10nDir.path}${Platform.pathSeparator}app_mr.arb'),
-  );
-  final english = _readArb(
-    File('${l10nDir.path}${Platform.pathSeparator}app_en.arb'),
-  );
+  final sep = Platform.pathSeparator;
+  final mobileRoot = '${root.path}${sep}mobile';
+  final l10nDir = Directory('$mobileRoot${sep}lib${sep}core${sep}l10n');
+
+  final marathi = _readArb(File('${l10nDir.path}${sep}app_mr.arb'));
+  final english = _readArb(File('${l10nDir.path}${sep}app_en.arb'));
   final errors = <String>[];
+
   final marathiKeys = _messageKeys(marathi);
   final englishKeys = _messageKeys(english);
 
@@ -23,6 +19,16 @@ void main() {
   }
   for (final key in englishKeys.difference(marathiKeys)) {
     errors.add('app_mr.arb is missing "$key"');
+  }
+
+  final untranslatedFile = File(
+    '$mobileRoot${sep}build${sep}untranslated_messages.txt',
+  );
+  if (untranslatedFile.existsSync()) {
+    final content = untranslatedFile.readAsStringSync().trim();
+    if (content.isNotEmpty && content != '{}') {
+      errors.add('untranslated-messages-file is non-empty: $content');
+    }
   }
 
   for (final key in marathiKeys.intersection(englishKeys)) {
@@ -39,6 +45,26 @@ void main() {
     }
   }
 
+  final uiDirs = [
+    Directory('$mobileRoot${sep}lib${sep}features'),
+    Directory('$mobileRoot${sep}lib${sep}shared'),
+  ];
+  final hardTextRegex = RegExp(r"""Text\(\s*'([^']*)'\s*[,)]""");
+  final hardLabelRegex = RegExp(r"""label:\s*'([^']*)'""");
+  for (final dir in uiDirs) {
+    if (!dir.existsSync()) continue;
+    for (final entity in dir.listSync(recursive: true).whereType<File>()) {
+      if (!entity.path.endsWith('.dart')) continue;
+      final source = entity.readAsStringSync();
+      for (final match in hardTextRegex.allMatches(source)) {
+        errors.add('Hard-coded Text(...) in ${entity.path}: ${match.group(0)}');
+      }
+      for (final match in hardLabelRegex.allMatches(source)) {
+        errors.add('Hard-coded label: ... in ${entity.path}: ${match.group(0)}');
+      }
+    }
+  }
+
   if (errors.isNotEmpty) {
     stderr.writeln(errors.join('\n'));
     exitCode = 1;
@@ -46,7 +72,7 @@ void main() {
   }
 
   stdout.writeln(
-    'Language check passed: ${marathiKeys.length} matching Marathi/English messages.',
+    'Language check passed: ${marathiKeys.length} matching Marathi/English messages and zero hardcoded UI text.',
   );
 }
 
@@ -76,7 +102,6 @@ bool _containsLatin(String value) {
     'SMS',
     'OTP',
     'APMC',
-    'ID',
     'kg',
     '₹',
     '+91',

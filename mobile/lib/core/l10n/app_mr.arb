@@ -67,7 +67,7 @@
   "@resendOtpIn": {
     "placeholders": {
       "seconds": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -150,7 +150,7 @@
   "@totalVotes": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -158,7 +158,7 @@
   "@daysLeft": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -179,7 +179,7 @@
   "@contributorsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -264,5 +264,55 @@
   "onboardingStep7Why": "पाणी व्यवस्थापन सल्ल्यासाठी.",
   "onboardingNameInvalid": "२ ते ८० अक्षरांतील पूर्ण नाव टाका.",
   "onboardingVillageInvalid": "पुढे जाण्यासाठी तुमच्या गावाचे नाव टाका.",
-  "onboardingLandInvalid": "कृपया ० ते ५०० एकर दरम्यान जमीन नोंदवा."
+  "onboardingLandInvalid": "कृपया ० ते ५०० एकर दरम्यान जमीन नोंदवा.",
+  "farmerRoleBadge": "शेतकरी",
+  "acresShort": "{acres} एकर",
+  "@acresShort": {
+    "placeholders": {
+      "acres": {
+        "type": "String"
+      }
+    }
+  },
+  "langShortMr": "म",
+  "langShortEn": "इं",
+  "defaultBadge": "मूळ",
+  "devOtpBadge": "तात्पुरता OTP: {otp}",
+  "@devOtpBadge": {
+    "placeholders": {
+      "otp": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMethodUpi": "युपीआय",
+  "paymentMethodCard": "कार्ड",
+  "minContributionAmount": "किमान ₹५० योगदान आवश्यक",
+  "optionVotesSummary": "{pct}% ({votes})",
+  "@optionVotesSummary": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "votes": {
+        "type": "String"
+      }
+    }
+  },
+  "rupeesAmount": "₹{amount}",
+  "@rupeesAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "percentLabel": "{pct}%",
+  "@percentLabel": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  }
 }

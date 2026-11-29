@@ -396,7 +396,7 @@ abstract class AppLocalizations {
   ///
   /// In mr, this message translates to:
   /// **'{seconds} सेकंदांनंतर पुन्हा पाठवा'**
-  String resendOtpIn(int seconds);
+  String resendOtpIn(String seconds);
 
   /// No description provided for @resendOtp.
   ///
@@ -750,13 +750,13 @@ abstract class AppLocalizations {
   ///
   /// In mr, this message translates to:
   /// **'{count} मते'**
-  String totalVotes(int count);
+  String totalVotes(String count);
 
   /// No description provided for @daysLeft.
   ///
   /// In mr, this message translates to:
   /// **'{days} दिवस बाकी'**
-  String daysLeft(int days);
+  String daysLeft(String days);
 
   /// No description provided for @fundraisingTitle.
   ///
@@ -780,7 +780,7 @@ abstract class AppLocalizations {
   ///
   /// In mr, this message translates to:
   /// **'{count} योगदानकर्ते'**
-  String contributorsCount(int count);
+  String contributorsCount(String count);
 
   /// No description provided for @contributeNow.
   ///
@@ -1231,6 +1231,78 @@ abstract class AppLocalizations {
   /// In mr, this message translates to:
   /// **'कृपया ० ते ५०० एकर दरम्यान जमीन नोंदवा.'**
   String get onboardingLandInvalid;
+
+  /// No description provided for @farmerRoleBadge.
+  ///
+  /// In mr, this message translates to:
+  /// **'शेतकरी'**
+  String get farmerRoleBadge;
+
+  /// No description provided for @acresShort.
+  ///
+  /// In mr, this message translates to:
+  /// **'{acres} एकर'**
+  String acresShort(String acres);
+
+  /// No description provided for @langShortMr.
+  ///
+  /// In mr, this message translates to:
+  /// **'म'**
+  String get langShortMr;
+
+  /// No description provided for @langShortEn.
+  ///
+  /// In mr, this message translates to:
+  /// **'इं'**
+  String get langShortEn;
+
+  /// No description provided for @defaultBadge.
+  ///
+  /// In mr, this message translates to:
+  /// **'मूळ'**
+  String get defaultBadge;
+
+  /// No description provided for @devOtpBadge.
+  ///
+  /// In mr, this message translates to:
+  /// **'तात्पुरता OTP: {otp}'**
+  String devOtpBadge(String otp);
+
+  /// No description provided for @paymentMethodUpi.
+  ///
+  /// In mr, this message translates to:
+  /// **'युपीआय'**
+  String get paymentMethodUpi;
+
+  /// No description provided for @paymentMethodCard.
+  ///
+  /// In mr, this message translates to:
+  /// **'कार्ड'**
+  String get paymentMethodCard;
+
+  /// No description provided for @minContributionAmount.
+  ///
+  /// In mr, this message translates to:
+  /// **'किमान ₹५० योगदान आवश्यक'**
+  String get minContributionAmount;
+
+  /// No description provided for @optionVotesSummary.
+  ///
+  /// In mr, this message translates to:
+  /// **'{pct}% ({votes})'**
+  String optionVotesSummary(String pct, String votes);
+
+  /// No description provided for @rupeesAmount.
+  ///
+  /// In mr, this message translates to:
+  /// **'₹{amount}'**
+  String rupeesAmount(String amount);
+
+  /// No description provided for @percentLabel.
+  ///
+  /// In mr, this message translates to:
+  /// **'{pct}%'**
+  String percentLabel(String pct);
 }
 
 class _AppLocalizationsDelegate

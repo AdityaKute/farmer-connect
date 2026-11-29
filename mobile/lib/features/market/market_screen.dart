@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/dio_client.dart';
+import '../../core/config/farmer_catalog.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 import '../../shared/animations/staggered_reveal.dart';
 import '../../shared/widgets/empty_state.dart';
@@ -169,10 +171,13 @@ class _MarketScreenState extends State<MarketScreen> {
             child: Row(
               children: _crops.map((crop) {
                 final selected = _selectedCrop == crop;
+                final labelText = crop == 'सर्व'
+                    ? l10n.allFilter
+                    : FarmerCatalog.cropsDisplay(crop, isMarathi: isMarathi);
                 return Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: ChoiceChip(
-                    label: Text(crop == 'सर्व' ? l10n.allFilter : crop),
+                    label: Text(labelText),
                     selected: selected,
                     onSelected: (_) {
                       setState(() => _selectedCrop = crop);
@@ -194,7 +199,14 @@ class _MarketScreenState extends State<MarketScreen> {
                   items: _districts
                       .map((d) => DropdownMenuItem(
                             value: d,
-                            child: Text(d == 'सर्व' ? l10n.allFilter : d),
+                            child: Text(
+                              d == 'सर्व'
+                                  ? l10n.allFilter
+                                  : FarmerCatalog.districtLabel(
+                                      d,
+                                      isMarathi: isMarathi,
+                                    ),
+                            ),
                           ))
                       .toList(),
                   onChanged: (v) {
@@ -216,7 +228,14 @@ class _MarketScreenState extends State<MarketScreen> {
                   items: talukas
                       .map((t) => DropdownMenuItem(
                             value: t,
-                            child: Text(t == 'सर्व' ? l10n.allFilter : t),
+                            child: Text(
+                              t == 'सर्व'
+                                  ? l10n.allFilter
+                                  : FarmerCatalog.talukaLabel(
+                                      t,
+                                      isMarathi: isMarathi,
+                                    ),
+                            ),
                           ))
                       .toList(),
                   onChanged: (v) {
@@ -339,12 +358,20 @@ class _MarketRateCard extends StatelessWidget {
                           style: AppTextStyles.title(context),
                         ),
                         AppSpacing.gapXs,
-                        Text(
-                          '${item.marketName} • ${item.taluka}, ${item.district}',
-                          style: AppTextStyles.caption(
-                            context,
-                            color: context.fcMuted,
-                          ),
+                        Builder(
+                          builder: (_) {
+                            final subtitle = [
+                              item.displayMarket(isMarathi: isMarathi),
+                              '${FarmerCatalog.talukaLabel(item.taluka, isMarathi: isMarathi)}, ${FarmerCatalog.districtLabel(item.district, isMarathi: isMarathi)}',
+                            ].join(' • ');
+                            return Text(
+                              subtitle,
+                              style: AppTextStyles.caption(
+                                context,
+                                color: context.fcMuted,
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -354,7 +381,7 @@ class _MarketRateCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '₹${item.avgPrice}',
+                        formatRupees(item.avgPrice, isMarathi: isMarathi),
                         style: AppTextStyles.heading(
                           context,
                           color: context.fcPrimaryDeep,
@@ -378,7 +405,10 @@ class _MarketRateCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   FcBadge(
-                    label: item.changePct,
+                    label: formatLocaleDigits(
+                      item.changePct,
+                      isMarathi: isMarathi,
+                    ),
                     tone: item.isNegative ? FcBadgeTone.red : FcBadgeTone.mint,
                     icon: item.isNegative
                         ? Icons.trending_down_rounded
@@ -391,7 +421,10 @@ class _MarketRateCard extends StatelessWidget {
                       icon: Icons.verified_rounded,
                     ),
                   Text(
-                    l10n.priceRange('${item.minPrice}', '${item.maxPrice}'),
+                    l10n.priceRange(
+                      formatIndianNumber(item.minPrice, isMarathi: isMarathi),
+                      formatIndianNumber(item.maxPrice, isMarathi: isMarathi),
+                    ),
                     style: AppTextStyles.caption(context, color: context.fcMuted),
                   ),
                 ],

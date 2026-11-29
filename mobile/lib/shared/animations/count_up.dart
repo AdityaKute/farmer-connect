@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/motion_tokens.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 
@@ -71,12 +72,20 @@ class _CountUpTextState extends State<CountUpText>
 
   @override
   Widget build(BuildContext context) {
+    final isMarathi = AppSettingsScope.of(context).isMarathi;
+    String formatVal(num val) {
+      if (widget.formatter != null) {
+        return formatLocaleDigits(widget.formatter!(val), isMarathi: isMarathi);
+      }
+      if (widget.value is int) {
+        return formatIndianNumber(val.round(), isMarathi: isMarathi);
+      }
+      return formatLocaleDigits(val.toStringAsFixed(1), isMarathi: isMarathi);
+    }
+
     if (isMotionReduced(context)) {
-      final text = widget.formatter?.call(widget.value) ??
-          (widget.value is int
-              ? widget.value.round().toString()
-              : widget.value.toStringAsFixed(1));
-      return Text('${widget.prefix}$text${widget.suffix}', style: widget.style);
+      final formattedLabel = '${widget.prefix}${formatVal(widget.value)}${widget.suffix}';
+      return Text(formattedLabel, style: widget.style);
     }
 
     return AnimatedBuilder(
@@ -84,12 +93,9 @@ class _CountUpTextState extends State<CountUpText>
       builder: (_, __) {
         final current =
             _from + (widget.value.toDouble() - _from) * _anim.value;
-        final text = widget.formatter?.call(current) ??
-            (widget.value is int
-                ? current.round().toString()
-                : current.toStringAsFixed(1));
+        final formattedLabel = '${widget.prefix}${formatVal(current)}${widget.suffix}';
         return Text(
-          '${widget.prefix}$text${widget.suffix}',
+          formattedLabel,
           style: widget.style,
         );
       },

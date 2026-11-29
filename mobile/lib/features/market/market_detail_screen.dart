@@ -2,9 +2,11 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/dio_client.dart';
+import '../../core/config/farmer_catalog.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/motion_tokens.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 import '../../shared/animations/count_up.dart';
@@ -114,15 +116,29 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            rate.marketName,
+                            rate.displayMarket(isMarathi: isMarathi),
                             style: AppTextStyles.title(context),
                           ),
-                          Text(
-                            '${rate.taluka}, ${rate.district}',
-                            style: AppTextStyles.caption(
-                              context,
-                              color: context.fcMuted,
-                            ),
+                          Builder(
+                            builder: (_) {
+                              final placeText = [
+                                FarmerCatalog.talukaLabel(
+                                  rate.taluka,
+                                  isMarathi: isMarathi,
+                                ),
+                                FarmerCatalog.districtLabel(
+                                  rate.district,
+                                  isMarathi: isMarathi,
+                                ),
+                              ].join(', ');
+                              return Text(
+                                placeText,
+                                style: AppTextStyles.caption(
+                                  context,
+                                  color: context.fcMuted,
+                                ),
+                              );
+                            },
                           ),
                           AppSpacing.gapMd,
                           Row(
@@ -153,7 +169,10 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                             runSpacing: AppSpacing.sm,
                             children: [
                               FcBadge(
-                                label: rate.changePct,
+                                label: formatLocaleDigits(
+                                  rate.changePct,
+                                  isMarathi: isMarathi,
+                                ),
                                 tone: rate.isNegative
                                     ? FcBadgeTone.red
                                     : FcBadgeTone.mint,
@@ -165,8 +184,14 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                                 ),
                               FcBadge(
                                 label: l10n.priceRange(
-                                  '${rate.minPrice}',
-                                  '${rate.maxPrice}',
+                                  formatIndianNumber(
+                                    rate.minPrice,
+                                    isMarathi: isMarathi,
+                                  ),
+                                  formatIndianNumber(
+                                    rate.maxPrice,
+                                    isMarathi: isMarathi,
+                                  ),
                                 ),
                               ),
                             ],
@@ -254,7 +279,10 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                                                     top: 6,
                                                   ),
                                                   child: Text(
-                                                    _points[idx].label,
+                                                    formatLocaleDigits(
+                                                      _points[idx].label,
+                                                      isMarathi: isMarathi,
+                                                    ),
                                                     style: AppTextStyles.caption(
                                                       context,
                                                       color: context.fcMuted,

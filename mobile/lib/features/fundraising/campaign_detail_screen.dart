@@ -2,9 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/dio_client.dart';
+import '../../core/config/farmer_catalog.dart';
 import '../../core/design/spacing.dart';
 import '../../core/design/typography.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 import '../../shared/widgets/error_state.dart';
 import '../../shared/widgets/fc_badge.dart';
@@ -106,8 +108,9 @@ class _CampaignDetailScreenState extends State<CampaignDetailScreen> {
 
   void _enterReview() {
     final amount = int.tryParse(_amountCtrl.text.trim()) ?? 0;
+    final l10n = AppLocalizations.of(context);
     if (amount < 50) {
-      FcToast.show(context, '₹50+', isError: true);
+      FcToast.show(context, l10n.minContributionAmount, isError: true);
       return;
     }
     setState(() => _reviewStep = true);
@@ -116,8 +119,9 @@ class _CampaignDetailScreenState extends State<CampaignDetailScreen> {
   Future<void> _contribute() async {
     final amount = int.tryParse(_amountCtrl.text.trim()) ?? 0;
     final l10n = AppLocalizations.of(context);
+    final isMarathi = AppSettingsScope.of(context).isMarathi;
     if (amount < 50) {
-      FcToast.show(context, '₹50+', isError: true);
+      FcToast.show(context, l10n.minContributionAmount, isError: true);
       return;
     }
 
@@ -196,7 +200,7 @@ class _CampaignDetailScreenState extends State<CampaignDetailScreen> {
             ),
             AppSpacing.gapMd,
             Text(
-              '₹$paidAmount • $method',
+              '${formatRupees(paidAmount, isMarathi: isMarathi)} • ${method == 'CARD' ? l10n.paymentMethodCard : l10n.paymentMethodUpi}',
               style: AppTextStyles.display(context, color: context.fcPrimaryDeep),
             ),
             AppSpacing.gapXs,
@@ -296,7 +300,12 @@ class _CampaignDetailScreenState extends State<CampaignDetailScreen> {
                                           label: l10n.verifiedBadge,
                                           tone: FcBadgeTone.mint,
                                         ),
-                                      FcBadge(label: item.location),
+                                      FcBadge(
+                                        label: FarmerCatalog.talukaLabel(
+                                          item.location,
+                                          isMarathi: isMarathi,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                   AppSpacing.gapSm,
@@ -316,10 +325,22 @@ class _CampaignDetailScreenState extends State<CampaignDetailScreen> {
                                   FcLabeledProgress(
                                     value: raised,
                                     max: goal,
-                                    leadingText:
-                                        l10n.raisedOfGoal('$raised', '$goal'),
-                                    trailingText:
-                                        l10n.contributorsCount(contributors),
+                                    leadingText: l10n.raisedOfGoal(
+                                      formatIndianNumber(
+                                        raised,
+                                        isMarathi: isMarathi,
+                                      ),
+                                      formatIndianNumber(
+                                        goal,
+                                        isMarathi: isMarathi,
+                                      ),
+                                    ),
+                                    trailingText: l10n.contributorsCount(
+                                      formatIndianNumber(
+                                        contributors,
+                                        isMarathi: isMarathi,
+                                      ),
+                                    ),
                                   ),
                                   AppSpacing.gapBase,
                                   Text(
@@ -382,7 +403,7 @@ class _CampaignDetailScreenState extends State<CampaignDetailScreen> {
                                       ),
                                       AppSpacing.gapMd,
                                       Text(
-                                        '₹$reviewAmount • $_paymentMethod',
+                                        '${formatRupees(reviewAmount, isMarathi: isMarathi)} • ${_paymentMethod == 'CARD' ? l10n.paymentMethodCard : l10n.paymentMethodUpi}',
                                         style: AppTextStyles.display(
                                           context,
                                           color: context.fcPrimaryDeep,
@@ -431,17 +452,24 @@ class _CampaignDetailScreenState extends State<CampaignDetailScreen> {
                                       Wrap(
                                         spacing: AppSpacing.sm,
                                         runSpacing: AppSpacing.sm,
-                                        children: ['100', '250', '500', '1000']
+                                        children: [100, 250, 500, 1000]
                                             .map((amt) {
                                           return ChoiceChip(
-                                            label: Text('₹$amt'),
+                                            label: Text(
+                                              l10n.rupeesAmount(
+                                                formatIndianNumber(
+                                                  amt,
+                                                  isMarathi: isMarathi,
+                                                ),
+                                              ),
+                                            ),
                                             selected:
-                                                _amountCtrl.text.trim() == amt,
+                                                _amountCtrl.text.trim() == '$amt',
                                             onSelected: _paymentConfigured
                                                 ? (_) {
                                                     setState(
                                                       () =>
-                                                          _amountCtrl.text = amt,
+                                                          _amountCtrl.text = '$amt',
                                                     );
                                                   }
                                                 : null,
@@ -462,14 +490,14 @@ class _CampaignDetailScreenState extends State<CampaignDetailScreen> {
                                       FcDropdownField<String>(
                                         label: l10n.paymentMethod,
                                         value: _paymentMethod,
-                                        items: const [
+                                        items: [
                                           DropdownMenuItem(
                                             value: 'UPI',
-                                            child: Text('UPI'),
+                                            child: Text(l10n.paymentMethodUpi),
                                           ),
                                           DropdownMenuItem(
                                             value: 'CARD',
-                                            child: Text('Card'),
+                                            child: Text(l10n.paymentMethodCard),
                                           ),
                                         ],
                                         onChanged: _paymentConfigured

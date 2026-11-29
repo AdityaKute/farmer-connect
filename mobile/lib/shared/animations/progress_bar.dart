@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/design/spacing.dart';
+import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/formatters.dart';
 import '../../core/motion/motion_tokens.dart';
 import '../../core/motion/reduced_motion_provider.dart';
 
@@ -22,11 +24,16 @@ class AnimatedProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final clamped = progress.clamp(0.0, 1.0);
     final reduced = isMotionReduced(context);
+    final isMarathi = AppSettingsScope.of(context).isMarathi;
+    final l10n = AppLocalizations.of(context);
     final fillColor = color ?? context.fcPrimary;
     final trackColor = backgroundColor ?? context.fcSurfaceMuted;
+    final semanticPct = l10n.percentLabel(
+      formatLocaleDigits((clamped * 100).round(), isMarathi: isMarathi),
+    );
 
     return Semantics(
-      label: '${(clamped * 100).round()}%',
+      label: semanticPct,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadiusTokens.pill),
         child: Container(

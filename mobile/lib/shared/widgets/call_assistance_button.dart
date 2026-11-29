@@ -52,7 +52,7 @@ class CallAssistanceButton extends StatelessWidget {
         onPressed: () => _call(context),
         icon: const Icon(
           Icons.phone,
-          color: Color(0xFFFFD700),
+          color: AppColorTokens.amber,
           size: 22,
         ),
         label: Text(
@@ -60,7 +60,7 @@ class CallAssistanceButton extends StatelessWidget {
           style: AppTextStyles.title(context, color: Colors.white),
         ),
         style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xFF1E5E3A),
+          backgroundColor: AppColorTokens.green800,
           foregroundColor: Colors.white,
           minimumSize: const Size(48, 52),
           shape: RoundedRectangleBorder(
