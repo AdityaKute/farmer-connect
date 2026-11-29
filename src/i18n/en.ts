@@ -2,13 +2,11 @@ export const en = {
   appName: 'Farmer Connect',
   roles: {
     farmer: 'Farmer',
-    agent: 'ShetSahakari',
     admin: 'Admin',
   },
   roleLabels: {
     farmerApplication: 'Farmer application',
-    fieldOperations: 'Field operations',
-    internalWorkspace: 'Internal workspace',
+    internalWorkspace: 'Administration',
   },
   navigation: {
     farmer: {
@@ -16,19 +14,13 @@ export const en = {
       market: 'Market',
       updates: 'Updates',
       ai: 'Farm AI',
-      profile: 'Profile',
-    },
-    agent: {
-      home: 'Home',
-      tasks: 'Tasks',
-      submit: 'Submit',
-      history: 'History',
+      polls: 'Polls',
+      fundraising: 'Relief Fund',
       profile: 'Profile',
     },
     admin: {
       dashboard: 'Dashboard',
       users: 'Users',
-      agents: 'Agents',
       reports: 'Reports',
       markets: 'Markets',
       content: 'Content',
@@ -36,7 +28,7 @@ export const en = {
     },
   },
   chrome: {
-    language: 'मराठी',
+    language: 'English',
     supportTitle: 'Need help?',
     supportHours: 'Support available 8am–8pm',
   },
@@ -45,5 +37,20 @@ export const en = {
     retry: 'Try again',
     empty: 'No information available',
     error: 'Something went wrong',
+    save: 'Save',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    confirm: 'Confirm',
+    notConfigured: 'Service is not configured on the server yet.',
+  },
+  features: {
+    weather: 'Weather Advisory',
+    marketPrices: 'Market Prices & Trends',
+    updates: 'Updates & Schemes',
+    farmAi: 'Farm AI Assistant',
+    polls: 'Farmer Polls',
+    fundraising: 'Relief Fund Campaigns',
+    profile: 'Farmer Profile',
+    auditLog: 'Admin Audit Log',
   },
 } as const

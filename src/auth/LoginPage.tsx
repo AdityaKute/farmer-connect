@@ -1,26 +1,22 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './AuthContext'
+import { ApiError } from '../services/api'
 import { LoginView } from '../../LoginView'
 import { useLocale } from '../i18n/index.tsx'
 
 export function LoginPage() {
-  const { user, role, requestOtp, verifyOtp } = useAuth()
+  const { user, role, requestOtp, verifyOtp, needsOnboarding } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const { locale, setLocale, t } = useLocale()
   const [mobile, setMobile] = useState('')
   const [otp, setOtp] = useState('')
   const [otpSent, setOtpSent] = useState(false)
+  const [devOtp, setDevOtp] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [resendIn, setResendIn] = useState(0)
-  const [locale, setLocale] = useState<'mr' | 'en'>(
-    localStorage.getItem('farmer-connect-locale') === 'en' ? 'en' : 'mr',
-  )
-  const localeContext = useLocale()
-  useEffect(() => {
-    setLocale(localeContext.locale)
-  }, [localeContext.locale])
 
   useEffect(() => {
     if (resendIn <= 0) return
@@ -29,7 +25,15 @@ export function LoginPage() {
   }, [resendIn])
 
   if (user && role) {
-    return <Navigate to={`/${role === 'agent' ? 'agent' : role}/dashboard`} replace />
+    if (needsOnboarding && role === 'farmer') {
+      return <Navigate to={`/register/farmer?mobile=${encodeURIComponent(user.mobile)}`} replace />
+    }
+    return <Navigate to={`/${role}/dashboard`} replace />
+  }
+
+  const formatErr = (err: unknown, fallback: string) => {
+    if (err instanceof ApiError) return err.localized(locale)
+    return err instanceof Error ? err.message : fallback
   }
 
   const sendOtp = async (event: FormEvent) => {
@@ -37,11 +41,12 @@ export function LoginPage() {
     setError('')
     setLoading(true)
     try {
-      await requestOtp(mobile)
+      const res = await requestOtp(mobile)
+      setDevOtp(res.developmentOtp || '')
       setOtpSent(true)
       setResendIn(30)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'OTP पाठवता आला नाही')
+      setError(formatErr(err, t('OTP पाठवता आला नाही', 'Failed to send OTP')))
     } finally {
       setLoading(false)
     }
@@ -53,13 +58,16 @@ export function LoginPage() {
     setLoading(true)
     try {
       const authenticated = await verifyOtp(mobile, otp)
-      const appRole = authenticated.role === 'FARMER' ? 'farmer'
-        : authenticated.role === 'SHETSAHAKARI' ? 'agent'
-        : 'admin'
+      const appRole = authenticated.role === 'ADMIN' ? 'admin' : 'farmer'
       const requested = (location.state as { from?: string } | null)?.from
-      navigate(requested && requested.startsWith(`/${appRole}`) ? requested : `/${appRole}/dashboard`, { replace: true })
+      navigate(
+        requested && requested.startsWith(`/${appRole}`)
+          ? requested
+          : `/${appRole}/dashboard`,
+        { replace: true },
+      )
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'लॉगिन अयशस्वी')
+      setError(formatErr(err, t('लॉगिन अयशस्वी', 'Login failed')))
     } finally {
       setLoading(false)
     }
@@ -70,10 +78,11 @@ export function LoginPage() {
     setError('')
     setLoading(true)
     try {
-      await requestOtp(mobile)
+      const res = await requestOtp(mobile)
+      setDevOtp(res.developmentOtp || '')
       setResendIn(30)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'OTP पुन्हा पाठवता आला नाही')
+      setError(formatErr(err, t('OTP पुन्हा पाठवता आला नाही', 'Failed to resend OTP')))
     } finally {
       setLoading(false)
     }
@@ -81,14 +90,10 @@ export function LoginPage() {
 
   const changeNumber = () => {
     setOtp('')
+    setDevOtp('')
     setOtpSent(false)
     setResendIn(0)
     setError('')
-  }
-
-  const toggleLocale = () => {
-    const next = locale === 'mr' ? 'en' : 'mr'
-    localeContext.setLocale(next)
   }
 
   return (
@@ -98,16 +103,22 @@ export function LoginPage() {
       otp={otp}
       setOtp={setOtp}
       otpSent={otpSent}
+      devOtp={devOtp}
       loading={loading}
       error={error}
       resendIn={resendIn}
       localeLabel={locale === 'mr' ? 'English' : 'मराठी'}
       locale={locale}
-      onToggleLocale={toggleLocale}
+      onToggleLocale={() => setLocale(locale === 'mr' ? 'en' : 'mr')}
       onSendOtp={sendOtp}
       onLogin={login}
       onResend={() => void resendOtp()}
       onChangeNumber={changeNumber}
+      registerLink={
+        <Link to="/register/farmer" style={{ color: 'var(--green-700)', fontWeight: 700 }}>
+          {t('नवीन शेतकरी नोंदणी करा', 'New farmer? Register')}
+        </Link>
+      }
     />
   )
 }

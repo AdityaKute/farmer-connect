@@ -4,54 +4,61 @@ services:
     environment:
       POSTGRES_DB: ${DATABASE_NAME:-farmer_connect}
       POSTGRES_USER: ${DATABASE_USER:-farmer}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-farmer}
     ports:
       - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      - ./rust-backend/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U farmer -d farmer_connect"]
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-farmer} -d ${DATABASE_NAME:-farmer_connect}"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    volumes:
-      - minio-data:/data
-
-  api:
+  backend:
     build:
       context: .
       dockerfile: Dockerfile.backend
     environment:
-      SPRING_PROFILES_ACTIVE: postgres,demo
-      DATABASE_URL: jdbc:postgresql://postgres:5432/${DATABASE_NAME:-farmer_connect}
-      DATABASE_USER: ${DATABASE_USER:-farmer}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      APP_ENV: ${APP_ENV:-development}
+      HOST: 0.0.0.0
+      SERVER_PORT: 8080
+      DATABASE_URL: postgres://${DATABASE_USER:-farmer}:${DATABASE_PASSWORD:-farmer}@postgres:5432/${DATABASE_NAME:-farmer_connect}
+      JWT_SECRET: ${JWT_SECRET:-replace-with-a-secret-at-least-32-characters-long}
+      JWT_EXPIRY_HOURS: ${JWT_EXPIRY_HOURS:-24}
+      OTP_DEV_CODE: ${OTP_DEV_CODE:-123456}
+      OTP_RATE_LIMIT_PER_MIN: ${OTP_RATE_LIMIT_PER_MIN:-5}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081,http://localhost:8443}
+      MAX_BODY_BYTES: ${MAX_BODY_BYTES:-1048576}
+      WEATHER_API_KEY: ${WEATHER_API_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-openai}
+      AI_API_KEY: ${AI_API_KEY:-}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-razorpay}
+      PAYMENT_KEY_ID: ${PAYMENT_KEY_ID:-}
+      PAYMENT_KEY_SECRET: ${PAYMENT_KEY_SECRET:-}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      RUST_LOG: ${RUST_LOG:-farmer_connect=info,tower_http=info}
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
-  web:
+  frontend:
     build:
       context: .
       dockerfile: Dockerfile.frontend
     ports:
-      - "8443:80"
+      - "8081:80"
     depends_on:
-      - api
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres-data:
-  minio-data:

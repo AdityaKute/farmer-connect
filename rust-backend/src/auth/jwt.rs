@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Claims {
-    pub sub: String,   // user id as string
+    pub sub: String, // user id as string
     pub role: String,
     pub exp: usize,
 }

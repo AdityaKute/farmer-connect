@@ -1,0 +1,438 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Farmer Connect';
+
+  @override
+  String get appTagline =>
+      'Verified mandi prices, weather alerts & agronomy advice for Maharashtra farmers';
+
+  @override
+  String get chooseLanguage => 'Choose your language';
+
+  @override
+  String get chooseLanguageSubtitle =>
+      'You can switch languages anytime from your profile settings.';
+
+  @override
+  String get langMarathi => 'Marathi';
+
+  @override
+  String get langMarathiDesc =>
+      'Full Marathi experience tailored for local farmers';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get langEnglishDesc =>
+      'Clear English experience across all farmer tools';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get skipAction => 'Skip';
+
+  @override
+  String get loginTitle => 'Farmer Sign In';
+
+  @override
+  String get accountSuspendedTitle => 'Account suspended';
+
+  @override
+  String get supportCallNow => 'Call support';
+
+  @override
+  String get supportCallUnavailable =>
+      'Calling isn\'t available on this device. Copy the number below.';
+
+  @override
+  String get copyNumber => 'Copy number';
+
+  @override
+  String get supportPhoneDisplay => '+91 93263 85515';
+
+  @override
+  String get loginSubtitle =>
+      'Enter your 10-digit mobile number to receive a one-time passcode.';
+
+  @override
+  String get mobileLabel => 'Mobile Number';
+
+  @override
+  String get mobileHint => '9876543210';
+
+  @override
+  String get mobileInvalid =>
+      'Please enter a valid 10-digit Indian mobile number starting with 6-9.';
+
+  @override
+  String get sendOtp => 'Send OTP';
+
+  @override
+  String get otpLabel => 'Enter 6-digit OTP';
+
+  @override
+  String otpSentTo(String mobile) {
+    return 'OTP sent to +91 $mobile';
+  }
+
+  @override
+  String resendOtpIn(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get resendOtp => 'Resend OTP';
+
+  @override
+  String get verifyOtp => 'Verify & Sign In';
+
+  @override
+  String get changeNumber => 'Change mobile number';
+
+  @override
+  String get registerTitle => 'Farmer Registration';
+
+  @override
+  String get registerSubtitle =>
+      'Share your taluka and crops for tailored market rates and alerts.';
+
+  @override
+  String get fullName => 'Full Name';
+
+  @override
+  String get district => 'District';
+
+  @override
+  String get taluka => 'Taluka';
+
+  @override
+  String get village => 'Village';
+
+  @override
+  String get landAcres => 'Land Area (Acres)';
+
+  @override
+  String get irrigationType => 'Irrigation Type';
+
+  @override
+  String get selectCrops => 'Select Crops';
+
+  @override
+  String get saveAndContinue => 'Complete Registration';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navMarket => 'Market';
+
+  @override
+  String get navUpdates => 'Updates';
+
+  @override
+  String get navAi => 'Farm AI';
+
+  @override
+  String get navCommunity => 'Community';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String greeting(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get weatherCardTitle => 'Today\'s Weather';
+
+  @override
+  String get weatherNotConfigured => 'Weather service not configured';
+
+  @override
+  String get weatherNotConfiguredDesc =>
+      'Live forecast is unavailable until OPENWEATHER_API_KEY is configured on the server.';
+
+  @override
+  String get marketHighlights => 'Top Market Prices';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get latestUpdates => 'Latest Farming Updates';
+
+  @override
+  String get quickActions => 'Quick Actions';
+
+  @override
+  String get actionMarket => 'Market';
+
+  @override
+  String get actionAi => 'Farm AI';
+
+  @override
+  String get actionPolls => 'Polls';
+
+  @override
+  String get actionFundraising => 'Relief Fund';
+
+  @override
+  String get filterCrop => 'Crop';
+
+  @override
+  String get filterDistrict => 'District';
+
+  @override
+  String get filterTaluka => 'Taluka';
+
+  @override
+  String get allFilter => 'All';
+
+  @override
+  String priceRange(String min, String max) {
+    return 'Range: ₹$min - ₹$max';
+  }
+
+  @override
+  String get perQuintal => 'per quintal';
+
+  @override
+  String get verifiedBadge => 'Verified';
+
+  @override
+  String get priceHistory7d => '7 Days';
+
+  @override
+  String get priceHistory30d => '30 Days';
+
+  @override
+  String get priceTrend => 'Price Trend';
+
+  @override
+  String get searchUpdates => 'Search updates or advisories...';
+
+  @override
+  String get urgentBadge => 'Urgent';
+
+  @override
+  String get aiNewChat => 'New Chat';
+
+  @override
+  String get aiConversations => 'Conversations';
+
+  @override
+  String get aiRename => 'Rename';
+
+  @override
+  String get aiDelete => 'Delete';
+
+  @override
+  String get aiAskHint => 'Ask anything about crops, pests or weather...';
+
+  @override
+  String get aiSend => 'Send';
+
+  @override
+  String get aiNotConfiguredTitle => 'Farm AI is not configured';
+
+  @override
+  String get aiNotConfiguredDesc =>
+      'Crop advisory replies will unlock once AI_API_KEY is set on the server.';
+
+  @override
+  String get aiStarterSoybean => 'How should I manage soybean girdle beetle?';
+
+  @override
+  String get aiStarterMarket =>
+      'Share today\'s rates in Rahuri and Ahmednagar.';
+
+  @override
+  String get pollsTitle => 'Farmer Polls';
+
+  @override
+  String get pollsSubtitle =>
+      'Cast your vote on regional crop and mandi priorities.';
+
+  @override
+  String get voteButton => 'Cast Vote';
+
+  @override
+  String get votedBadge => 'Voted';
+
+  @override
+  String get pollClosed => 'Closed';
+
+  @override
+  String totalVotes(int count) {
+    return '$count votes';
+  }
+
+  @override
+  String daysLeft(int days) {
+    return '${days}d left';
+  }
+
+  @override
+  String get fundraisingTitle => 'Farmer Relief Campaigns';
+
+  @override
+  String get fundraisingSubtitle =>
+      'Direct transparent support for farming families in need.';
+
+  @override
+  String raisedOfGoal(String raised, String goal) {
+    return '₹$raised raised of ₹$goal';
+  }
+
+  @override
+  String contributorsCount(int count) {
+    return '$count contributors';
+  }
+
+  @override
+  String get contributeNow => 'Contribute';
+
+  @override
+  String get amountRupees => 'Amount (₹)';
+
+  @override
+  String get paymentMethod => 'Payment Method';
+
+  @override
+  String get receiptTitle => 'Contribution Receipt';
+
+  @override
+  String receiptCode(String code) {
+    return 'Receipt: $code';
+  }
+
+  @override
+  String get statusSuccess => 'Success';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusFailed => 'Failed';
+
+  @override
+  String get profileTitle => 'My Profile';
+
+  @override
+  String get editProfile => 'Edit Profile';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get settingsSection => 'App Settings';
+
+  @override
+  String get languageSetting => 'Language';
+
+  @override
+  String get reducedMotionSetting => 'Reduced Motion';
+
+  @override
+  String get reducedMotionDesc =>
+      'Disable sliding motion and keep subtle fast transitions.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get logoutAction => 'Sign Out';
+
+  @override
+  String get emptyTitle => 'Nothing here yet';
+
+  @override
+  String get emptyDesc =>
+      'There are no records to display in this section right now.';
+
+  @override
+  String get offlineTitle => 'No internet connection';
+
+  @override
+  String get offlineDesc => 'Please check your connection and try again.';
+
+  @override
+  String get errorGeneric =>
+      'Something went wrong while loading data. Please try again.';
+
+  @override
+  String get retryAction => 'Retry';
+
+  @override
+  String get loadMore => 'Load More';
+
+  @override
+  String get loadingMore => 'Loading...';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get doneAction => 'Done';
+
+  @override
+  String get aiDisclaimer =>
+      'Disclaimer: verify pesticide dosages and crop advice with local agriculture officers.';
+
+  @override
+  String get aiDeleteConfirmTitle => 'Delete conversation?';
+
+  @override
+  String get aiDeleteConfirmBody =>
+      'This conversation and all its messages will be permanently removed.';
+
+  @override
+  String get farmAiEntryTitle => 'Ask Farm AI Assistant';
+
+  @override
+  String get farmAiEntrySubtitle =>
+      'Instant agronomy advice for pests, fertilizers, and mandi rates';
+
+  @override
+  String get reviewContribution => 'Review Contribution';
+
+  @override
+  String get confirmAndPay => 'Confirm & Pay';
+
+  @override
+  String get editAmount => 'Edit';
+
+  @override
+  String get paymentNotConfiguredTitle => 'Payment gateway not configured';
+
+  @override
+  String get paymentNotConfiguredDesc =>
+      'Configure PAYMENT_KEY_ID, PAYMENT_KEY_SECRET, and PAYMENT_WEBHOOK_SECRET on the backend to process contributions.';
+
+  @override
+  String get unreadBadge => 'New';
+
+  @override
+  String get notFoundTitle => 'Page not found';
+
+  @override
+  String get notFoundDescription => 'The page you requested is unavailable.';
+
+  @override
+  String get goHome => 'Go to home';
+}

@@ -1,6 +1,9 @@
+pub mod admin;
+pub mod ai;
 pub mod auth;
 pub mod farmer;
-pub mod agent;
-pub mod admin;
 pub mod locations;
 pub mod notifications;
+pub mod payments;
+pub mod support;
+pub mod weather;

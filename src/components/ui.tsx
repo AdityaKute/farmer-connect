@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type HTMLAttributes, type ReactNode } from 'react'
 import { Icon } from './AppIcons'
 import { useLocale } from '../i18n/index.tsx'
 
@@ -7,15 +7,27 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useLocale()
   return (
     <div className="logo">
-      <img className="logo-mark" src="/Farmer-favicon.ico" alt="" width="36" height="36"/>
-      {!compact && <span>{t('शेतकरी','Farmer')} <b>{t('कनेक्ट','Connect')}</b></span>}
+      <img className="logo-mark" src="/Farmer-favicon.ico" alt="" width="36" height="36" />
+      {!compact && (
+        <span>
+          {t('शेतकरी', 'Farmer')} <b>{t('कनेक्ट', 'Connect')}</b>
+        </span>
+      )}
     </div>
   )
 }
 
 /* ── Card ──────────────────────────────────────────────────────────────── */
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`card ${className}`}>{children}</section>
+export function Card({
+  children,
+  className = '',
+  ...rest
+}: { children: ReactNode; className?: string } & HTMLAttributes<HTMLElement>) {
+  return (
+    <section className={`card ${className}`} {...rest}>
+      {children}
+    </section>
+  )
 }
 
 /* ── Badge ─────────────────────────────────────────────────────────────── */
@@ -44,7 +56,7 @@ export function SectionTitle({
       <h2>{title}</h2>
       {action && (
         <button className="text-button" type="button" onClick={onAction}>
-          {action} <Icon name="chevron" size={15}/>
+          {action} <Icon name="chevron" size={15} />
         </button>
       )}
     </div>
@@ -106,16 +118,17 @@ export function ErrorState({
   message: string
   onRetry?: () => void
 }) {
+  const { t } = useLocale()
   return (
     <div className="fc-error-state" role="alert">
       <div className="fc-error-icon">
-        <Icon name="alert" size={28}/>
+        <Icon name="alert" size={28} />
       </div>
-      <h3>काहीतरी चुकले</h3>
+      <h3>{t('काहीतरी चुकले', 'Something went wrong')}</h3>
       <p>{message}</p>
       {onRetry && (
         <button className="secondary-btn" type="button" onClick={onRetry} style={{ marginTop: 8 }}>
-          पुन्हा प्रयत्न करा
+          {t('पुन्हा प्रयत्न करा', 'Try again')}
         </button>
       )}
     </div>
@@ -149,6 +162,16 @@ export function BottomSheet({
   title?: string
   children: ReactNode
 }) {
+  const { t } = useLocale()
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
   if (!open) return null
   return (
     <div
@@ -156,22 +179,89 @@ export function BottomSheet({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose()
+      }}
     >
       <div className="fc-sheet">
-        <div className="fc-sheet-handle"/>
+        <div className="fc-sheet-handle" />
         {title && (
           <div className="fc-sheet-title">
             <span>{title}</span>
-            <button type="button" onClick={onClose} aria-label="बंद करा">
-              <Icon name="close" size={20}/>
+            <button type="button" onClick={onClose} aria-label={t('बंद करा', 'Close')}>
+              <Icon name="close" size={20} />
             </button>
           </div>
         )}
-        <div style={{ padding: '16px 20px' }}>
-          {children}
-        </div>
+        <div style={{ padding: '16px 20px' }}>{children}</div>
       </div>
+    </div>
+  )
+}
+
+/* ── ConfirmDialog (accessible destructive action confirmation) ─────────── */
+export function ConfirmDialog({
+  open,
+  title,
+  message,
+  confirmLabel,
+  danger = true,
+  loading = false,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean
+  title: string
+  message: string
+  confirmLabel?: string
+  danger?: boolean
+  loading?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  const { t } = useLocale()
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loading) onCancel()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, loading, onCancel])
+
+  if (!open) return null
+  return (
+    <div
+      className="modal-backdrop"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget && !loading) onCancel()
+      }}
+    >
+      <section className="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div className="modal-head">
+          <h2 id="confirm-title">{title}</h2>
+          <button type="button" disabled={loading} onClick={onCancel} aria-label={t('बंद करा', 'Close')}>
+            <Icon name="close" />
+          </button>
+        </div>
+        <p style={{ fontSize: 15, color: 'var(--muted)', lineHeight: 1.55, marginBottom: 20 }}>
+          {message}
+        </p>
+        <div className="modal-actions">
+          <button type="button" className="secondary-btn" disabled={loading} onClick={onCancel}>
+            {t('रद्द करा', 'Cancel')}
+          </button>
+          <button
+            type="button"
+            className="primary-btn"
+            disabled={loading}
+            style={danger ? { background: 'var(--red)', borderColor: 'var(--red)' } : undefined}
+            onClick={onConfirm}
+          >
+            {loading ? t('प्रक्रिया सुरू...', 'Working...') : (confirmLabel || t('पुष्टी करा', 'Confirm'))}
+          </button>
+        </div>
+      </section>
     </div>
   )
 }

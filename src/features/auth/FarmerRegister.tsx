@@ -1,143 +1,164 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Logo } from '../../components/ui'
 import { Icon } from '../../components/AppIcons'
+import { useAuth } from '../../auth/AuthContext'
+import { useLocale } from '../../i18n/index.tsx'
+import { apiRequest, ApiError } from '../../services/api'
+import { usePageEntrance } from '../../motion/useGsap'
 
-const CROPS = ['सोयाबीन','कांदा','गहू','तांदूळ','ज्वारी','बाजरी','कापूस','ऊस','मका','हरभरा','तूर','मूग']
-const IRRIGATION = ['पाऊस (कोरडवाहू)','विहीर','कालवा','ठिबक','तुषार','शेततळे']
-const STATES = ['महाराष्ट्र','कर्नाटक','मध्य प्रदेश','राजस्थान','गुजरात']
-const DISTRICTS: Record<string, string[]> = {
-  'महाराष्ट्र': ['पुणे','नाशिक','अहमदनगर','औरंगाबाद','लातूर','सोलापूर'],
-  'कर्नाटक': ['बेंगळुरू','म्हैसूर','धारवाड'],
-  'मध्य प्रदेश': ['भोपाळ','इंदूर','ग्वाल्हेर'],
-  'राजस्थान': ['जयपूर','जोधपूर','उदयपूर'],
-  'गुजरात': ['अहमदाबाद','सुरत','वडोदरा'],
+interface LocationRow {
+  id: number
+  state: string
+  district: string
+  taluka: string
 }
 
-function StepperHeader({ step, total }: { step: number; total: number }) {
-  return (
-    <div style={{ marginBottom: 28 }}>
-      <div className="fc-stepper">
-        {Array.from({ length: total }).map((_, i) => (
-          <div key={i} className="fc-step">
-            <div className={`fc-step-circle ${i < step ? 'done' : i === step ? 'active' : ''}`}>
-              {i < step ? '✓' : i + 1}
-            </div>
-            {i < total - 1 && <div className={`fc-step-line ${i < step ? 'done' : ''}`}/>}
-          </div>
-        ))}
-      </div>
-      <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>
-        टप्पा {step + 1} / {total}
-      </p>
-      <div style={{ height: 4, background: 'var(--line)', borderRadius: 2, marginTop: 6 }}>
-        <div style={{
-          height: '100%', background: 'var(--green-700)', borderRadius: 2,
-          width: `${((step + 1) / total) * 100}%`, transition: 'width 300ms ease',
-        }}/>
-      </div>
-    </div>
-  )
+const CROPS = ['सोयाबीन', 'कांदा', 'गहू', 'तांदूळ', 'ज्वारी', 'बाजरी', 'कापूस', 'ऊस', 'तूर']
+const IRRIGATION = ['विहीर', 'ठिबक', 'कालवा', 'पाऊस (कोरडवाहू)', 'तुषार', 'शेततळे']
+
+const FALLBACK_DISTRICTS: Record<string, string[]> = {
+  Ahmednagar: ['Rahuri', 'Sangamner', 'Shrirampur', 'Nevasa'],
+  Nashik: ['Niphad', 'Lasalgaon', 'Sinnar'],
+  Pune: ['Baramati', 'Junnar'],
+  Latur: ['Ausa', 'Latur'],
 }
 
 export function FarmerRegister() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const { user, registerFarmer } = useAuth()
+  const { locale, setLocale, t } = useLocale()
+  const scopeRef = useRef<HTMLElement>(null)
+
   const [step, setStep] = useState(0)
-  const [done, setDone] = useState(false)
-
-  // Step 1
-  const [name, setName]       = useState('')
-  const [langPref, setLangPref] = useState<'mr'|'en'>('mr')
-
-  // Step 2
-  const [state, setState]     = useState('')
-  const [district, setDistrict] = useState('')
-  const [taluka, setTaluka]   = useState('')
+  const [name, setName] = useState(user?.name && !user.name.startsWith('User ') ? user.name : '')
+  const [mobile, setMobile] = useState(params.get('mobile') || user?.mobile || '')
+  const [locations, setLocations] = useState<LocationRow[]>([])
+  const [district, setDistrict] = useState('Ahmednagar')
+  const [taluka, setTaluka] = useState('Rahuri')
   const [village, setVillage] = useState('')
+  const [crops, setCrops] = useState<string[]>(['सोयाबीन', 'कांदा'])
+  const [land, setLand] = useState('2.5')
+  const [irrigation, setIrrigation] = useState('विहीर')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
-  // Step 3
-  const [crops, setCrops]     = useState<string[]>([])
-  const [land, setLand]       = useState('')
-  const [irrigation, setIrrigation] = useState('')
+  usePageEntrance(scopeRef, [step])
 
-  const toggleCrop = (crop: string) =>
-    setCrops(prev => prev.includes(crop) ? prev.filter(c => c !== crop) : [...prev, crop])
+  useEffect(() => {
+    apiRequest<LocationRow[]>('/api/locations')
+      .then(rows => {
+        if (Array.isArray(rows) && rows.length > 0) {
+          setLocations(rows)
+          setDistrict(rows[0].district)
+          setTaluka(rows[0].taluka)
+        }
+      })
+      .catch(() => {})
+  }, [])
 
-  const saveAndNext = () => {
-    const draft = { name, langPref, state, district, taluka, village, crops, land, irrigation }
-    localStorage.setItem('fc-farmer-register-draft', JSON.stringify(draft))
+  const districts = locations.length > 0
+    ? Array.from(new Set(locations.map(l => l.district)))
+    : Object.keys(FALLBACK_DISTRICTS)
+
+  const talukas = locations.length > 0
+    ? Array.from(new Set(locations.filter(l => l.district === district).map(l => l.taluka)))
+    : FALLBACK_DISTRICTS[district] || ['Rahuri']
+
+  const toggleCrop = (crop: string) => {
+    setCrops(prev => (prev.includes(crop) ? (prev.length > 1 ? prev.filter(c => c !== crop) : prev) : [...prev, crop]))
+  }
+
+  const handleSubmit = async () => {
+    setError('')
     if (step < 2) {
       setStep(s => s + 1)
-    } else {
-      setDone(true)
+      return
+    }
+    if (!/^[6-9]\d{9}$/.test(mobile.trim())) {
+      setError(t('वैध १०-अंकी मोबाईल नंबर टाका.', 'Enter a valid 10-digit Indian mobile number.'))
+      return
+    }
+    setSubmitting(true)
+    try {
+      await registerFarmer({
+        name: name.trim(),
+        mobile: mobile.trim(),
+        district,
+        taluka,
+        village: village.trim() || taluka,
+        crops: crops.join(', '),
+        landAcres: Number(land) || 2.0,
+        irrigation,
+      })
+      navigate('/farmer/dashboard', { replace: true })
+    } catch (err) {
+      setError(err instanceof ApiError ? err.localized(locale) : t('नोंदणी अयशस्वी.', 'Registration failed.'))
+    } finally {
+      setSubmitting(false)
     }
   }
 
-  if (done) {
-    return (
-      <main className="login-page">
-        <div style={{ width: 'min(480px, calc(100vw - 32px))', textAlign: 'center' }}>
-          <div style={{ marginBottom: 24 }}>
-            <svg width="80" height="80" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-              <circle cx="40" cy="40" r="40" fill="#e1f3e7"/>
-              <path
-                d="M22 42l12 12 24-24"
-                stroke="var(--green-700)" strokeWidth="4"
-                strokeLinecap="round" strokeLinejoin="round"
-                strokeDasharray="40" strokeDashoffset="40"
-                style={{ animation: 'fc-draw-check 600ms ease forwards' }}
-              />
-            </svg>
-          </div>
-          <h1 style={{ fontSize: 22, marginBottom: 10 }}>नोंदणी यशस्वी! 🎉</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 24 }}>
-            तुमची शेतकरी म्हणून नोंदणी झाली आहे. आता लॉगिन करा.
-          </p>
-          <button className="primary-btn" style={{ width: '100%' }} onClick={() => navigate('/login')}>
-            लॉगिन करा
-          </button>
-        </div>
-      </main>
-    )
-  }
-
   return (
-    <main className="login-page" style={{ alignItems: 'flex-start', paddingTop: 40 }}>
-      <div style={{ width: 'min(520px, calc(100vw - 32px))' }} className="fc-animate-in">
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
-          <Logo/>
+    <main ref={scopeRef} className="login-page" style={{ alignItems: 'flex-start', paddingTop: 40 }}>
+      <div style={{ width: 'min(520px, calc(100vw - 32px))' }}>
+        <div data-fc-enter style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
+          <Logo />
         </div>
-        <h1 style={{ textAlign: 'center', marginBottom: 24, fontSize: 20 }}>
-          शेतकरी नोंदणी
+        <h1 data-fc-enter style={{ textAlign: 'center', marginBottom: 20, fontSize: 22 }}>
+          {t('शेतकरी नोंदणी', 'Farmer Registration')}
         </h1>
 
-        <StepperHeader step={step} total={3}/>
+        <div data-fc-enter className="fc-stepper" aria-label={`Step ${step + 1} of 3`}>
+          {[0, 1, 2].map(i => (
+            <div key={i} className="fc-step">
+              <div className={`fc-step-circle ${i < step ? 'done' : i === step ? 'active' : ''}`}>
+                {i < step ? '✓' : i + 1}
+              </div>
+              {i < 2 && <div className={`fc-step-line ${i < step ? 'done' : ''}`} />}
+            </div>
+          ))}
+        </div>
 
-        <section className="card" style={{ padding: 24 }}>
+        <section data-fc-enter className="card" style={{ padding: 24 }}>
           {step === 0 && (
             <div style={{ display: 'grid', gap: 16 }}>
-              <h2 style={{ marginBottom: 4 }}>मूलभूत माहिती</h2>
+              <h2>{t('मूलभूत माहिती', 'Basic Details')}</h2>
               <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
-                पूर्ण नाव *
+                {t('पूर्ण नाव *', 'Full Name *')}
                 <input
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  placeholder="उदा. राजेश पाटील"
-                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', fontSize: 14 }}
+                  placeholder={t('उदा. रामराव पाटील', 'e.g. Ramrao Patil')}
+                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', fontSize: 15 }}
+                />
+              </label>
+              <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
+                {t('मोबाईल नंबर *', 'Mobile Number *')}
+                <input
+                  value={mobile}
+                  onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="9876543210"
+                  type="tel"
+                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', fontSize: 15 }}
                 />
               </label>
               <div>
-                <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 10 }}>भाषा प्राधान्य</p>
+                <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>{t('भाषा प्राधान्य', 'Language')}</p>
                 <div style={{ display: 'flex', gap: 10 }}>
-                  {(['mr','en'] as const).map(l => (
+                  {(['mr', 'en'] as const).map(l => (
                     <button
                       key={l}
                       type="button"
-                      onClick={() => setLangPref(l)}
+                      onClick={() => setLocale(l)}
                       style={{
-                        flex: 1, minHeight: 48, border: `2px solid ${langPref === l ? 'var(--green-700)' : 'var(--line)'}`,
-                        borderRadius: 9, background: langPref === l ? 'var(--green-50)' : 'white',
-                        color: langPref === l ? 'var(--green-800)' : 'var(--ink)', fontWeight: 700, fontSize: 14,
+                        flex: 1, minHeight: 48,
+                        border: `2px solid ${locale === l ? 'var(--green-700)' : 'var(--line)'}`,
+                        borderRadius: 9,
+                        background: locale === l ? 'var(--green-50)' : 'var(--white)',
+                        color: locale === l ? 'var(--green-800)' : 'var(--ink)',
+                        fontWeight: 700,
                       }}
                     >
                       {l === 'mr' ? 'मराठी' : 'English'}
@@ -150,45 +171,52 @@ export function FarmerRegister() {
 
           {step === 1 && (
             <div style={{ display: 'grid', gap: 14 }}>
-              <h2 style={{ marginBottom: 4 }}>स्थान माहिती</h2>
-              {[
-                { label: 'राज्य', val: state, set: setState, opts: STATES },
-                { label: 'जिल्हा', val: district, set: setDistrict, opts: state ? (DISTRICTS[state] || []) : [] },
-              ].map(({ label, val, set, opts }) => (
-                <label key={label} style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
-                  {label}
-                  <select
-                    value={val}
-                    onChange={e => set(e.target.value)}
-                    style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', fontSize: 14, background: 'white' }}
-                  >
-                    <option value="">{label} निवडा</option>
-                    {opts.map(o => <option key={o} value={o}>{o}</option>)}
-                  </select>
-                </label>
-              ))}
-              {[
-                { label: 'तालुका', val: taluka, set: setTaluka },
-                { label: 'गाव', val: village, set: setVillage },
-              ].map(({ label, val, set }) => (
-                <label key={label} style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
-                  {label}
-                  <input
-                    value={val}
-                    onChange={e => set(e.target.value)}
-                    placeholder={`${label} प्रविष्ट करा`}
-                    style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', fontSize: 14 }}
-                  />
-                </label>
-              ))}
+              <h2>{t('स्थान माहिती', 'Farm Location')}</h2>
+              <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
+                {t('जिल्हा', 'District')}
+                <select
+                  value={district}
+                  onChange={e => {
+                    const nextDist = e.target.value
+                    setDistrict(nextDist)
+                    const nextTal = locations.filter(l => l.district === nextDist)[0]?.taluka ||
+                      (FALLBACK_DISTRICTS[nextDist]?.[0] ?? 'Rahuri')
+                    setTaluka(nextTal)
+                  }}
+                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', background: 'var(--white)' }}
+                >
+                  {districts.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+              </label>
+              <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
+                {t('तालुका', 'Taluka')}
+                <select
+                  value={taluka}
+                  onChange={e => setTaluka(e.target.value)}
+                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', background: 'var(--white)' }}
+                >
+                  {talukas.map(tl => <option key={tl} value={tl}>{tl}</option>)}
+                </select>
+              </label>
+              <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
+                {t('गाव', 'Village')}
+                <input
+                  value={village}
+                  onChange={e => setVillage(e.target.value)}
+                  placeholder={t('तुमचे गाव', 'Village name')}
+                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px' }}
+                />
+              </label>
             </div>
           )}
 
           {step === 2 && (
             <div style={{ display: 'grid', gap: 16 }}>
-              <h2 style={{ marginBottom: 4 }}>शेती माहिती</h2>
+              <h2>{t('शेती माहिती', 'Farm Details')}</h2>
               <div>
-                <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 10 }}>पिके निवडा (एकापेक्षा जास्त)</p>
+                <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>
+                  {t('पिके निवडा', 'Select Crops')}
+                </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {CROPS.map(crop => (
                     <button
@@ -198,8 +226,8 @@ export function FarmerRegister() {
                       style={{
                         minHeight: 44, padding: '0 14px', borderRadius: 18,
                         border: `1.5px solid ${crops.includes(crop) ? 'var(--green-700)' : 'var(--line)'}`,
-                        background: crops.includes(crop) ? 'var(--green-700)' : 'white',
-                        color: crops.includes(crop) ? 'white' : 'var(--ink)',
+                        background: crops.includes(crop) ? 'var(--green-700)' : 'var(--white)',
+                        color: crops.includes(crop) ? 'var(--on-primary)' : 'var(--ink)',
                         fontSize: 14, fontWeight: 600,
                       }}
                     >
@@ -209,59 +237,53 @@ export function FarmerRegister() {
                 </div>
               </div>
               <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
-                जमीन (एकरात)
+                {t('जमीन (एकरात)', 'Land Area (Acres)')}
                 <input
                   type="number"
+                  step="0.5"
+                  min="0"
                   value={land}
                   onChange={e => setLand(e.target.value)}
-                  placeholder="उदा. 2.5"
-                  min="0"
-                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', fontSize: 14 }}
+                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px' }}
                 />
               </label>
               <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
-                सिंचन प्रकार
+                {t('सिंचन प्रकार', 'Irrigation')}
                 <select
                   value={irrigation}
                   onChange={e => setIrrigation(e.target.value)}
-                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', fontSize: 14, background: 'white' }}
+                  style={{ height: 48, border: '1.5px solid var(--line)', borderRadius: 9, padding: '0 12px', background: 'var(--white)' }}
                 >
-                  <option value="">निवडा</option>
                   {IRRIGATION.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                 </select>
               </label>
             </div>
           )}
+
+          {error && <p className="login-error" role="alert">{error}</p>}
         </section>
 
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           {step > 0 && (
             <button className="secondary-btn" type="button" onClick={() => setStep(s => s - 1)}>
-              <span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="chevron" size={16}/></span> मागे
+              {t('मागे', 'Back')}
             </button>
           )}
           <button
             className="primary-btn"
             type="button"
             style={{ flex: 1 }}
-            disabled={step === 0 && !name.trim()}
-            onClick={saveAndNext}
+            disabled={submitting || (step === 0 && !name.trim())}
+            onClick={() => void handleSubmit()}
           >
-            {step === 2 ? 'नोंदणी पूर्ण करा' : 'पुढे'}
-            {step < 2 && <Icon name="chevron" size={16}/>}
+            {step === 2
+              ? submitting
+                ? t('जतन होत आहे...', 'Saving...')
+                : t('नोंदणी पूर्ण करा', 'Complete Registration')
+              : t('पुढे', 'Next')}
+            {step < 2 && <Icon name="chevron" size={16} />}
           </button>
         </div>
-
-        <p style={{ textAlign: 'center', marginTop: 20, fontSize: 14, color: 'var(--muted)' }}>
-          आधीच खाते आहे?{' '}
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            style={{ background: 'none', border: 'none', color: 'var(--green-700)', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}
-          >
-            लॉगिन करा
-          </button>
-        </p>
       </div>
     </main>
   )

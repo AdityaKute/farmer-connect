@@ -9,7 +9,7 @@ export function ProtectedRoute({ roles }: { roles?: AppRole[] }) {
   if (isLoading) return <div className="auth-loading">लोड होत आहे...</div>
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
   if (roles && role && !roles.includes(role)) {
-    return <Navigate to={`/${role === 'agent' ? 'agent' : role}/dashboard`} replace />
+    return <Navigate to={`/${role}/dashboard`} replace />
   }
   return <Outlet />
 }

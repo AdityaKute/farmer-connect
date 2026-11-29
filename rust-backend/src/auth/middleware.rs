@@ -3,12 +3,13 @@ use axum::{
     extract::FromRequestParts,
     http::{request::Parts, StatusCode},
 };
+use std::sync::Arc;
 use uuid::Uuid;
 
-use crate::{auth::jwt::verify_token, AppState};
+use crate::{auth::jwt::verify_token, error::api_error, AppState};
 
-/// Extractor that validates the `Authorization: Bearer <token>` header
-/// and populates the authenticated user's id and role.
+/// Extractor that validates `Authorization: Bearer <token>` and ensures the role
+/// is an active supported role (`FARMER` or `ADMIN`).
 #[derive(Debug, Clone)]
 pub struct AuthUser {
     pub id: Uuid,
@@ -16,34 +17,41 @@ pub struct AuthUser {
 }
 
 #[async_trait]
-impl FromRequestParts<AppState> for AuthUser {
+impl FromRequestParts<Arc<AppState>> for AuthUser {
     type Rejection = (StatusCode, axum::Json<serde_json::Value>);
 
     async fn from_request_parts(
         parts: &mut Parts,
-        state: &AppState,
+        state: &Arc<AppState>,
     ) -> Result<Self, Self::Rejection> {
         let unauthorized = || {
-            (
+            api_error(
                 StatusCode::UNAUTHORIZED,
-                axum::Json(serde_json::json!({ "error": "Unauthorized", "message": "Missing or invalid token" })),
+                "UNAUTHORIZED",
+                "Missing or invalid authentication token",
+                None,
             )
         };
 
-        // Extract Authorization header
         let auth_header = parts
             .headers
             .get(axum::http::header::AUTHORIZATION)
             .and_then(|v| v.to_str().ok())
             .ok_or_else(unauthorized)?;
 
-        // Expect "Bearer <token>"
         let token = auth_header
             .strip_prefix("Bearer ")
             .ok_or_else(unauthorized)?;
 
-        // Verify token
         let claims = verify_token(token, &state.config.jwt_secret).map_err(|_| unauthorized())?;
+        if claims.role != "FARMER" && claims.role != "ADMIN" {
+            return Err(api_error(
+                StatusCode::FORBIDDEN,
+                "ROLE_REMOVED",
+                "role removed: this account type is no longer supported",
+                None,
+            ));
+        }
 
         let user_id = Uuid::parse_str(&claims.sub).map_err(|_| unauthorized())?;
 

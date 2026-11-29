@@ -1,25 +1,37 @@
-node_modules/
-dist/
-backend/dist/
-build/
-.cache/
+# Environment & logs
 .env*
-.vite/
-vite.config.*.timestamp-*
-*.tsbuildinfo
-*-debug.log*
+!.env.example
 logs/
 *.log
-backend/data/
-backend/data/*.lock.db
-backend/target/
-.claude-replay.*
-.tmp-*
-/.figma/design-context/
 
-# Platform-managed agentplat state, not project source. In the
-# client-initiated single-repo workspace layout (make's `Path: "."` spec) the
-# repo root IS the workspace root, so these land inside this repo rather than
-# beside it.
+# Node & web build
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Rust
+rust-backend/target/
+**/*.rs.bk
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/build/
+mobile/.metadata
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/android/.gradle/
+mobile/android/local.properties
+
+# IDE / OS
+.DS_Store
+.tmp-*
+.cache/
+
+# Platform-managed agentplat state
 /.plugins/
 /.opencode-skills/

@@ -1,0 +1,202 @@
+{
+  "@@locale": "mr",
+  "appTitle": "फार्मर कनेक्ट",
+  "appTagline": "महाराष्ट्रातील शेतकऱ्यांसाठी थेट बाजारभाव, हवामान आणि कृषी सल्ला",
+  "chooseLanguage": "तुमची भाषा निवडा",
+  "chooseLanguageSubtitle": "तुम्ही ही भाषा नंतर सेटिंग्जमधून कधीही बदलू शकता.",
+  "langMarathi": "मराठी",
+  "langMarathiDesc": "शेतकरी मित्रांच्या सोयीसाठी संपूर्ण मराठीत",
+  "langEnglish": "इंग्रजी",
+  "langEnglishDesc": "शेतकऱ्यांसाठी सर्व सेवा स्पष्ट इंग्रजीत",
+  "continueAction": "पुढे जा",
+  "skipAction": "नंतर",
+  "loginTitle": "शेतकरी लॉगिन",
+  "accountSuspendedTitle": "खाते निलंबित",
+  "supportCallNow": "सहाय्य केंद्राला कॉल करा",
+  "supportCallUnavailable": "या उपकरणावर कॉल करता येत नाही. खालील क्रमांक कॉपी करा.",
+  "copyNumber": "क्रमांक कॉपी करा",
+  "supportPhoneDisplay": "+९१ ९३२६३ ८५५१५",
+  "loginSubtitle": "तुमचा १०-अंकी मोबाईल क्रमांक टाकून ओटीपी मिळवा.",
+  "mobileLabel": "मोबाईल क्रमांक",
+  "mobileHint": "९८७६५४३२१०",
+  "mobileInvalid": "कृपया १० अंकी वैध भारतीय मोबाईल क्रमांक टाका (६-९ ने सुरू होणारा).",
+  "sendOtp": "ओटीपी पाठवा",
+  "otpLabel": "६-अंकी ओटीपी प्रविष्ट करा",
+  "otpSentTo": "+91 {mobile} वर ओटीपी पाठवला आहे",
+  "@otpSentTo": {
+    "placeholders": {
+      "mobile": {
+        "type": "String"
+      }
+    }
+  },
+  "resendOtpIn": "{seconds} सेकंदांनंतर पुन्हा पाठवा",
+  "@resendOtpIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resendOtp": "ओटीपी पुन्हा पाठवा",
+  "verifyOtp": "पडताळणी करा व लॉगिन",
+  "changeNumber": "मोबाईल क्रमांक बदला",
+  "registerTitle": "शेतकरी नोंदणी",
+  "registerSubtitle": "तुमचा तालुका आणि पिकांची माहिती देऊन अचूक बाजारभाव मिळवा.",
+  "fullName": "पूर्ण नाव",
+  "district": "जिल्हा",
+  "taluka": "तालुका",
+  "village": "गाव",
+  "landAcres": "जमीन (एकर)",
+  "irrigationType": "सिंचन प्रकार",
+  "selectCrops": "पिके निवडा",
+  "saveAndContinue": "नोंदणी पूर्ण करा",
+  "navHome": "मुख्यपृष्ठ",
+  "navMarket": "बाजारभाव",
+  "navUpdates": "अपडेट्स",
+  "navAi": "शेती सहाय्य",
+  "navCommunity": "समुदाय",
+  "navProfile": "प्रोफाइल",
+  "greeting": "नमस्कार, {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherCardTitle": "आजचे हवामान",
+  "weatherNotConfigured": "हवामान सेवा अद्याप कॉन्फिगर केलेली नाही",
+  "weatherNotConfiguredDesc": "सर्व्हरवरील हवामान सेवा सुरू केल्यानंतर थेट अंदाज उपलब्ध होईल.",
+  "marketHighlights": "आजचे प्रमुख बाजारभाव",
+  "seeAll": "सर्व पहा",
+  "latestUpdates": "ताज्या कृषी बातम्या",
+  "quickActions": "झटपट सेवा",
+  "actionMarket": "बाजारभाव",
+  "actionAi": "कृषी सहाय्य",
+  "actionPolls": "मतदान",
+  "actionFundraising": "मदत निधी",
+  "filterCrop": "पीक",
+  "filterDistrict": "जिल्हा",
+  "filterTaluka": "तालुका",
+  "allFilter": "सर्व",
+  "priceRange": "दर पल्ला: ₹{min} - ₹{max}",
+  "@priceRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "perQuintal": "प्रति क्विंटल",
+  "verifiedBadge": "पडताळलेले",
+  "priceHistory7d": "७ दिवस",
+  "priceHistory30d": "३० दिवस",
+  "priceTrend": "दर कल तक्ता",
+  "searchUpdates": "बातम्या किंवा सल्ला शोधा...",
+  "urgentBadge": "तातडीचे",
+  "aiNewChat": "नवीन चर्चा",
+  "aiConversations": "मागील चर्चा",
+  "aiRename": "नाव बदला",
+  "aiDelete": "हटवा",
+  "aiAskHint": "तुमचा शेतीविषयक प्रश्न विचारा...",
+  "aiSend": "पाठवा",
+  "aiNotConfiguredTitle": "शेती सल्ला सेवा अद्याप सुरू नाही",
+  "aiNotConfiguredDesc": "सर्व्हरवरील सेवा सुरू केल्यानंतर पीक सल्ला उपलब्ध होईल.",
+  "aiStarterSoybean": "सोयाबीनवरील चक्री भुंग्यासाठी काय फवारणी करावी?",
+  "aiStarterMarket": "राहुरी आणि अहमदनगर आजचा बाजारभाव सांगा.",
+  "pollsTitle": "शेतकरी मतदान",
+  "pollsSubtitle": "शेती व बाजार धोरणांवर तुमचे मत नोंदवा.",
+  "voteButton": "मत नोंदवा",
+  "votedBadge": "मतदान झाले",
+  "pollClosed": "मतदान बंद",
+  "totalVotes": "{count} मते",
+  "@totalVotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysLeft": "{days} दिवस बाकी",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fundraisingTitle": "शेतकरी मदत निधी",
+  "fundraisingSubtitle": "संकटातील शेतकरी बांधवांना थेट पारदर्शक मदत.",
+  "raisedOfGoal": "₹{raised} जमा / ध्येय ₹{goal}",
+  "@raisedOfGoal": {
+    "placeholders": {
+      "raised": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "contributorsCount": "{count} योगदानकर्ते",
+  "@contributorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contributeNow": "मदत करा",
+  "amountRupees": "रक्कम (₹)",
+  "paymentMethod": "पेमेंट पद्धत",
+  "receiptTitle": "मदत पावती",
+  "receiptCode": "पावती क्रमांक: {code}",
+  "@receiptCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "statusSuccess": "यशस्वी",
+  "statusPending": "प्रलंबित",
+  "statusFailed": "अयशस्वी",
+  "profileTitle": "माझी माहिती",
+  "editProfile": "माहिती संपादित करा",
+  "saveChanges": "बदल जतन करा",
+  "settingsSection": "अ‍ॅप सेटिंग्ज",
+  "languageSetting": "भाषा",
+  "reducedMotionSetting": "कमी हालचाल",
+  "reducedMotionDesc": "स्लाइड आणि मोठे मोशन बंद करून साधा वेगवान अनुभव घ्या.",
+  "notificationsTitle": "सूचना",
+  "markAllRead": "सर्व वाचलेले चिन्हांकित करा",
+  "logoutAction": "लॉगआउट करा",
+  "emptyTitle": "माहिती उपलब्ध नाही",
+  "emptyDesc": "सध्या या विभागात दाखवण्यासाठी कोणतीही नोंद नाही.",
+  "offlineTitle": "इंटरनेट कनेक्शन नाही",
+  "offlineDesc": "कृपया नेटवर्क तपासा आणि पुन्हा प्रयत्न करा.",
+  "errorGeneric": "माहिती लोड करताना अडचण आली. कृपया पुन्हा प्रयत्न करा.",
+  "retryAction": "पुन्हा प्रयत्न करा",
+  "loadMore": "अधिक पहा",
+  "loadingMore": "लोड होत आहे...",
+  "cancelAction": "रद्द करा",
+  "doneAction": "पूर्ण झाले",
+  "aiDisclaimer": "टीप: कीटकनाशकांचे प्रमाण व पीक सल्ला स्थानिक कृषी अधिकाऱ्यांकडून नक्की तपासा.",
+  "aiDeleteConfirmTitle": "चर्चा हटवायची का?",
+  "aiDeleteConfirmBody": "ही चर्चा आणि त्यातील सर्व संदेश कायमचे हटवले जातील.",
+  "farmAiEntryTitle": "शेतीविषयक सहाय्यकाला विचारा",
+  "farmAiEntrySubtitle": "रोग, खते आणि बाजारभावाबद्दल झटपट कृषी मार्गदर्शन",
+  "reviewContribution": "मदतीचे पुनरावलोकन करा",
+  "confirmAndPay": "पुष्टी करा व पेमेंट करा",
+  "editAmount": "रक्कम बदला",
+  "paymentNotConfiguredTitle": "पेमेंट गेटवे कॉन्फिगर केलेले नाही",
+  "paymentNotConfiguredDesc": "प्रत्यक्ष योगदान स्वीकारण्यासाठी सर्व्हरवर सुरक्षित पेमेंट सेवा सुरू करा.",
+  "unreadBadge": "नवीन",
+  "notFoundTitle": "हे पृष्ठ सापडले नाही",
+  "notFoundDescription": "तुम्ही मागितलेले पृष्ठ उपलब्ध नाही.",
+  "goHome": "मुख्यपृष्ठावर जा"
+}

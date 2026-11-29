@@ -1,11 +1,21 @@
-FROM eclipse-temurin:21-jdk-jammy AS build
-WORKDIR /workspace
-COPY backend/pom.xml ./pom.xml
-COPY backend/src ./src
-RUN apt-get update && apt-get install -y maven && mvn -B -DskipTests package
-
-FROM eclipse-temurin:21-jre-jammy
+FROM rust:1-slim-bookworm AS builder
 WORKDIR /app
-COPY --from=build /workspace/target/*.jar app.jar
+
+RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev && rm -rf /var/lib/apt/lists/*
+
+COPY rust-backend/Cargo.toml rust-backend/Cargo.lock* ./
+COPY rust-backend/src ./src
+COPY rust-backend/migrations ./migrations
+
+RUN cargo build --release
+
+FROM debian:bookworm-slim
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libssl3 curl && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /app/target/release/farmer-connect /usr/local/bin/farmer-connect
+COPY --from=builder /app/migrations ./migrations
+
 EXPOSE 8080
-ENTRYPOINT ["java","-Djava.security.egd=file:/dev/./urandom","-jar","/app/app.jar"]
+CMD ["farmer-connect"]

@@ -1,4 +1,4 @@
--- Users
+-- Users & Core Schema
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 CREATE TABLE IF NOT EXISTS users (
@@ -6,18 +6,16 @@ CREATE TABLE IF NOT EXISTS users (
     name VARCHAR(255) NOT NULL,
     mobile VARCHAR(20) NOT NULL UNIQUE,
     role VARCHAR(50) NOT NULL DEFAULT 'FARMER',
-    status VARCHAR(50) NOT NULL DEFAULT 'PENDING',
+    status VARCHAR(50) NOT NULL DEFAULT 'ACTIVE',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- OTP store (temp, in-memory in Rust; this table is for persistence option)
 CREATE TABLE IF NOT EXISTS otp_codes (
     mobile VARCHAR(20) PRIMARY KEY,
     code VARCHAR(10) NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL
 );
 
--- Reports
 CREATE TABLE IF NOT EXISTS reports (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     agent_id UUID NOT NULL REFERENCES users(id),
@@ -34,7 +32,6 @@ CREATE TABLE IF NOT EXISTS reports (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Locations
 CREATE TABLE IF NOT EXISTS locations (
     id BIGSERIAL PRIMARY KEY,
     state VARCHAR(100) NOT NULL,
@@ -43,7 +40,6 @@ CREATE TABLE IF NOT EXISTS locations (
     level VARCHAR(50) NOT NULL DEFAULT 'taluka'
 );
 
--- Markets
 CREATE TABLE IF NOT EXISTS markets (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -51,7 +47,6 @@ CREATE TABLE IF NOT EXISTS markets (
     distance_km FLOAT
 );
 
--- Notifications
 CREATE TABLE IF NOT EXISTS notifications (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES users(id),
@@ -73,10 +68,24 @@ ON CONFLICT DO NOTHING;
 INSERT INTO markets (name, location_id, distance_km) VALUES
 ('Rahuri APMC', 1, 8.0),
 ('Ahmednagar APMC', 1, 23.0),
-('Shrirampur APMC', 4, 31.0)
+('Shrirampur APMC', 4, 31.0),
+('संगमनेर एपीएमसी', 2, 34.0),
+('नेवासा एपीएमसी', 3, 29.0)
 ON CONFLICT DO NOTHING;
 
--- Seed admin user (OTP: 123456)
+-- Seed Admin & Farmer users (OTP: 123456)
 INSERT INTO users (id, name, mobile, role, status) VALUES
-(uuid_generate_v4(), 'Admin User', '9999999999', 'ADMIN', 'ACTIVE')
+('11111111-1111-1111-1111-111111111111', 'Admin User', '9999999999', 'ADMIN', 'ACTIVE'),
+('44444444-4444-4444-4444-444444444444', 'राजेश पाटील', '9876543210', 'FARMER', 'ACTIVE')
 ON CONFLICT (mobile) DO NOTHING;
+
+-- Seed notifications
+INSERT INTO notifications (id, user_id, title, message, read)
+SELECT 'd1111111-1111-1111-1111-111111111111', u.id, 'सोयाबीनवर चक्री भुंगा इशारा', 'राहुरी तालुक्यातील ३ गावांत प्रादुर्भाव नोंदवला. त्वरित उपाय पहा.', FALSE
+FROM users u WHERE u.mobile = '9876543210'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO notifications (id, user_id, title, message, read)
+SELECT 'd2222222-2222-2222-2222-222222222222', u.id, 'मुळा कालवा पाणी अपडेट', 'उद्या सकाळी ६ वाजेपासून सिंचनासाठी पाणी सुरू होईल.', FALSE
+FROM users u WHERE u.mobile = '9876543210'
+ON CONFLICT DO NOTHING;

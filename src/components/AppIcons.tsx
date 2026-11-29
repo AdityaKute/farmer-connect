@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 export type IconName =
   | 'home' | 'market' | 'updates' | 'ai' | 'profile' | 'bell' | 'pin'
-  | 'cloud' | 'arrow' | 'leaf' | 'alert' | 'seed' | 'scheme' | 'search'
+  | 'cloud' | 'arrow' | 'alert' | 'seed' | 'scheme' | 'search'
   | 'tasks' | 'submit' | 'history' | 'users' | 'reports' | 'settings'
   | 'check' | 'clock' | 'camera' | 'menu' | 'close' | 'chevron'
 
@@ -17,7 +17,6 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     pin: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
     cloud: <><path d="M6 18h11a4 4 0 0 0 .7-7.9A6 6 0 0 0 6.4 9 4.5 4.5 0 0 0 6 18Z"/><path d="m8 21 1-2M13 21l1-2"/></>,
     arrow: <><path d="M4 17 10 11l4 4 6-7"/><path d="M15 8h5v5"/></>,
-    leaf: <><path d="M20 4C11 4 5 8 5 15c0 3 2 5 5 5 7 0 10-7 10-16Z"/><path d="M4 21c3-6 7-9 12-12"/></>,
     alert: <><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5M12 18h.01"/></>,
     seed: <><path d="M12 21v-9"/><path d="M12 15C5 15 4 9 4 6c6 0 8 3 8 9Z"/><path d="M12 12c0-5 4-7 8-7 0 5-2 8-8 8Z"/></>,
     scheme: <><path d="M4 6h16v14H4zM8 3v6M16 3v6M4 10h16"/><path d="m8 15 2 2 5-5"/></>,

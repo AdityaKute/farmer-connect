@@ -1,87 +1,70 @@
 # Farmer Connect
 
-Farmer Connect is a responsive agricultural information platform for farmers, ShetSahakaris (field agents), and administrators, with full Marathi (`mr`) and English (`en`) support.
+Farmer Connect is a Marathi-first (`mr`, with English `en`) agricultural information platform for **farmers** and **administrators**, built with **React 19 + Vite + TypeScript** (`src/`) and **Rust + Axum + SQLx + PostgreSQL** (`rust-backend/`).
 
 ## Repository Structure
 
 | Path | Description |
 |---|---|
-| `src/` | Redesigned React 19 + Vite 8 + Tailwind CSS v4 frontend (including language selection, farmer/agent registration, polls, and fundraising) |
-| `rust-backend/` | Rust (Axum 0.7 + SQLx 0.7 + PostgreSQL) drop-in API replacement running on port `8080` |
-| `backend/` | Legacy Spring Boot 3 + Spring Security + JPA API |
-| `documentation/copilot-prompts/` | 34 step-by-step GitHub Copilot prompts (`FC-P00`–`FC-P33`) for migrating the frontend to Flutter |
-| `documentation/COPILOT_FULL_MIGRATION_PROMPT.md` | Master GitHub Copilot prompt to migrate the entire repo to Rust + Flutter, clean up unneeded files, test, and launch |
+| `src/` | React 19 + Vite + TypeScript web application (Farmer & Admin workflows, GSAP motion, design tokens) |
+| `rust-backend/` | Rust (Axum 0.7 + SQLx 0.8 + PostgreSQL 16 + JWT) API service on port `8080` |
+| `design/` | Single-source design tokens (`design/tokens.json`) compiled to CSS & TypeScript via `npm run tokens` |
+| `docs/` | Architecture, design direction, gap analysis, component/font licences, and production report |
+| `.github/workflows/ci.yml` | CI checks (`tokens`, `tsc --noEmit`, `vite build`, `cargo fmt`, `cargo clippy`, `cargo test`) |
 
-## Development Stack
+## Prerequisites
 
-- **Web Frontend:** React 19, Vite 8, TypeScript, Tailwind CSS v4
-- **Rust Backend:** Rust 1.75+, Axum 0.7, Tokio, SQLx 0.7, PostgreSQL 15+, JWT (`jsonwebtoken`)
-- **Legacy Backend:** Spring Boot 3, Spring Security, Spring Data JPA (H2/PostgreSQL/MySQL)
-- **Mobile Target (via Copilot Prompts):** Flutter (Dart)
+- **Node.js:** 22+ (`npm`)
+- **Rust:** Stable (`cargo`, `rustfmt`, `clippy`)
+- **PostgreSQL:** 16+ or **Docker Desktop**
 
-## Local Setup
-
-### 1. Web Frontend (port `8443`)
+## Quick Start with Docker Compose (Recommended)
 
 ```powershell
-npm install
-npm run dev
+copy .env.example .env
+docker compose up -d --build
 ```
 
-To create a production build:
+This starts 3 services:
+1. `postgres` — PostgreSQL 16 on port `5432` (runs `rust-backend/migrations/0001_init.sql`, `0002_farmer_features.sql`, and `0003_remove_shetsahakari_and_production.sql` on initial boot)
+2. `backend` — Rust/Axum API on `http://localhost:8080` (`/health` healthcheck)
+3. `frontend` — Built React SPA served by Nginx on `http://localhost:8081` (proxies `/api/` and `/health` to `backend:8080`)
 
-```powershell
-npm run build
-```
+## Local Development (Without Docker for App Processes)
 
-### 2. Rust / Axum Backend (port `8080`)
-
-Requires Rust 1.75+ and PostgreSQL 15+.
+### 1. Rust API (`rust-backend/`)
 
 ```powershell
 cd rust-backend
 copy .env.example .env
-# Edit .env and set DATABASE_URL and JWT_SECRET
+# Edit DATABASE_URL, JWT_SECRET, and optional WEATHER_API_KEY / AI_API_KEY / PAYMENT_*
 psql $env:DATABASE_URL -f migrations/0001_init.sql
+psql $env:DATABASE_URL -f migrations/0002_farmer_features.sql
+psql $env:DATABASE_URL -f migrations/0003_remove_shetsahakari_and_production.sql
+# Optional development report fixtures:
+psql $env:DATABASE_URL -f scripts/seed_dev.sql
+
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
 cargo test
 cargo run
 ```
 
-See [rust-backend/README.md](rust-backend/README.md) for the full endpoint list.
-
-### 3. Legacy Spring Boot Backend (port `8080`)
+### 2. React Web (`src/`)
 
 ```powershell
-cd backend
-<maven-home>\bin\mvn.cmd spring-boot:run
+npm ci
+npm run tokens
+npm run typecheck
+npm run build
+npm run dev
 ```
 
-## Migrating to Rust + Flutter with GitHub Copilot
+See [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for all API endpoints and contracts.
 
-1. Open [documentation/COPILOT_FULL_MIGRATION_PROMPT.md](documentation/COPILOT_FULL_MIGRATION_PROMPT.md) and paste the prompt into **GitHub Copilot Chat (Agent mode)**.
-2. Or run the individual Flutter migration prompts sequentially from [documentation/copilot-prompts/README.md](documentation/copilot-prompts/README.md) (`FC-P00` through `FC-P33`).
-
-## Docker Foundation
-
-```powershell
-docker compose up --build
-```
-
-This starts PostgreSQL, Redis, MinIO, the API, and the web frontend. PostgreSQL data and MinIO object data are retained in named volumes.
-
-## Seed & Development Accounts
-
-### Rust Backend (`OTP_DEV_CODE=123456`)
+## Development Accounts (`OTP_DEV_CODE=123456`)
 
 | Role | Mobile | Development OTP | Notes |
 |---|---|---|---|
 | Admin | `9999999999` | `123456` | Seeded in `rust-backend/migrations/0001_init.sql` |
-| Farmer | Any 10-digit number | `123456` | Auto-created on first OTP verification |
-
-### Spring Boot Backend
-
-| Role | Mobile | Development OTP |
-|---|---|---|
-| Farmer | `9876543210` | `123456` |
-| ShetSahakari | `9876543211` | `123456` |
-| Admin | `9876543212` | `123456` |
+| Farmer | `9876543210` (or any valid 10-digit Indian mobile) | `123456` | Auto-created on first OTP verification |

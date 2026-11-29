@@ -7,50 +7,58 @@ use axum::{
 use serde_json::json;
 use std::sync::Arc;
 
-use crate::AppState;
+use crate::{
+    models::location::{Location, Market},
+    AppState,
+};
 
 /// GET /api/locations
-/// Returns a hardcoded list of Maharashtra locations.
-pub async fn list_locations(_state: State<Arc<AppState>>) -> impl IntoResponse {
-    let locations = json!([
-        { "id": 1, "state": "Maharashtra", "district": "Ahmednagar", "taluka": "Rahuri",       "level": "taluka" },
-        { "id": 2, "state": "Maharashtra", "district": "Ahmednagar", "taluka": "Sangamner",    "level": "taluka" },
-        { "id": 3, "state": "Maharashtra", "district": "Ahmednagar", "taluka": "Nevasa",       "level": "taluka" },
-        { "id": 4, "state": "Maharashtra", "district": "Ahmednagar", "taluka": "Shrirampur",   "level": "taluka" },
-        { "id": 5, "state": "Maharashtra", "district": "Ahmednagar", "taluka": "Kopargaon",    "level": "taluka" },
-        { "id": 6, "state": "Maharashtra", "district": "Ahmednagar", "taluka": "Pathardi",     "level": "taluka" },
-        { "id": 7, "state": "Maharashtra", "district": "Nashik",     "taluka": "Nashik",       "level": "taluka" },
-        { "id": 8, "state": "Maharashtra", "district": "Nashik",     "taluka": "Niphad",       "level": "taluka" },
-        { "id": 9, "state": "Maharashtra", "district": "Pune",       "taluka": "Pune City",    "level": "taluka" },
-        { "id": 10,"state": "Maharashtra", "district": "Pune",       "taluka": "Baramati",     "level": "taluka" }
-    ]);
+/// Returns all locations from the database.
+pub async fn list_locations(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    let result = sqlx::query_as::<_, Location>(
+        r#"SELECT id, state, district, taluka, level
+           FROM locations
+           ORDER BY state, district, taluka"#,
+    )
+    .fetch_all(&state.db)
+    .await;
 
-    (StatusCode::OK, Json(locations))
+    match result {
+        Ok(locations) => (StatusCode::OK, Json(json!(locations))),
+        Err(e) => {
+            tracing::error!("Error fetching locations: {}", e);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({ "error": "Failed to fetch locations" })),
+            )
+        }
+    }
 }
 
 /// GET /api/locations/{id}/markets
-/// Returns 3 markets for the given location id.
-pub async fn list_markets(Path(id): Path<i64>) -> impl IntoResponse {
-    let markets = json!([
-        {
-            "id": id * 10 + 1,
-            "name": format!("APMC Market {}-A", id),
-            "locationId": id,
-            "distanceKm": 8.0
-        },
-        {
-            "id": id * 10 + 2,
-            "name": format!("APMC Market {}-B", id),
-            "locationId": id,
-            "distanceKm": 23.5
-        },
-        {
-            "id": id * 10 + 3,
-            "name": format!("Private Market {}-C", id),
-            "locationId": id,
-            "distanceKm": 31.0
-        }
-    ]);
+/// Returns markets for the given location id from the database.
+pub async fn list_markets(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<i64>,
+) -> impl IntoResponse {
+    let result = sqlx::query_as::<_, Market>(
+        r#"SELECT id, name, location_id, distance_km
+           FROM markets
+           WHERE location_id = $1
+           ORDER BY name"#,
+    )
+    .bind(id)
+    .fetch_all(&state.db)
+    .await;
 
-    (StatusCode::OK, Json(markets))
+    match result {
+        Ok(markets) => (StatusCode::OK, Json(json!(markets))),
+        Err(e) => {
+            tracing::error!("Error fetching markets for location {}: {}", id, e);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({ "error": "Failed to fetch markets" })),
+            )
+        }
+    }
 }

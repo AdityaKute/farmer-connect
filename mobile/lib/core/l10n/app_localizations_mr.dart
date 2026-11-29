@@ -1,0 +1,433 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Marathi (`mr`).
+class AppLocalizationsMr extends AppLocalizations {
+  AppLocalizationsMr([String locale = 'mr']) : super(locale);
+
+  @override
+  String get appTitle => 'फार्मर कनेक्ट';
+
+  @override
+  String get appTagline =>
+      'महाराष्ट्रातील शेतकऱ्यांसाठी थेट बाजारभाव, हवामान आणि कृषी सल्ला';
+
+  @override
+  String get chooseLanguage => 'तुमची भाषा निवडा';
+
+  @override
+  String get chooseLanguageSubtitle =>
+      'तुम्ही ही भाषा नंतर सेटिंग्जमधून कधीही बदलू शकता.';
+
+  @override
+  String get langMarathi => 'मराठी';
+
+  @override
+  String get langMarathiDesc => 'शेतकरी मित्रांच्या सोयीसाठी संपूर्ण मराठीत';
+
+  @override
+  String get langEnglish => 'इंग्रजी';
+
+  @override
+  String get langEnglishDesc => 'शेतकऱ्यांसाठी सर्व सेवा स्पष्ट इंग्रजीत';
+
+  @override
+  String get continueAction => 'पुढे जा';
+
+  @override
+  String get skipAction => 'नंतर';
+
+  @override
+  String get loginTitle => 'शेतकरी लॉगिन';
+
+  @override
+  String get accountSuspendedTitle => 'खाते निलंबित';
+
+  @override
+  String get supportCallNow => 'सहाय्य केंद्राला कॉल करा';
+
+  @override
+  String get supportCallUnavailable =>
+      'या उपकरणावर कॉल करता येत नाही. खालील क्रमांक कॉपी करा.';
+
+  @override
+  String get copyNumber => 'क्रमांक कॉपी करा';
+
+  @override
+  String get supportPhoneDisplay => '+९१ ९३२६३ ८५५१५';
+
+  @override
+  String get loginSubtitle => 'तुमचा १०-अंकी मोबाईल क्रमांक टाकून ओटीपी मिळवा.';
+
+  @override
+  String get mobileLabel => 'मोबाईल क्रमांक';
+
+  @override
+  String get mobileHint => '९८७६५४३२१०';
+
+  @override
+  String get mobileInvalid =>
+      'कृपया १० अंकी वैध भारतीय मोबाईल क्रमांक टाका (६-९ ने सुरू होणारा).';
+
+  @override
+  String get sendOtp => 'ओटीपी पाठवा';
+
+  @override
+  String get otpLabel => '६-अंकी ओटीपी प्रविष्ट करा';
+
+  @override
+  String otpSentTo(String mobile) {
+    return '+91 $mobile वर ओटीपी पाठवला आहे';
+  }
+
+  @override
+  String resendOtpIn(int seconds) {
+    return '$seconds सेकंदांनंतर पुन्हा पाठवा';
+  }
+
+  @override
+  String get resendOtp => 'ओटीपी पुन्हा पाठवा';
+
+  @override
+  String get verifyOtp => 'पडताळणी करा व लॉगिन';
+
+  @override
+  String get changeNumber => 'मोबाईल क्रमांक बदला';
+
+  @override
+  String get registerTitle => 'शेतकरी नोंदणी';
+
+  @override
+  String get registerSubtitle =>
+      'तुमचा तालुका आणि पिकांची माहिती देऊन अचूक बाजारभाव मिळवा.';
+
+  @override
+  String get fullName => 'पूर्ण नाव';
+
+  @override
+  String get district => 'जिल्हा';
+
+  @override
+  String get taluka => 'तालुका';
+
+  @override
+  String get village => 'गाव';
+
+  @override
+  String get landAcres => 'जमीन (एकर)';
+
+  @override
+  String get irrigationType => 'सिंचन प्रकार';
+
+  @override
+  String get selectCrops => 'पिके निवडा';
+
+  @override
+  String get saveAndContinue => 'नोंदणी पूर्ण करा';
+
+  @override
+  String get navHome => 'मुख्यपृष्ठ';
+
+  @override
+  String get navMarket => 'बाजारभाव';
+
+  @override
+  String get navUpdates => 'अपडेट्स';
+
+  @override
+  String get navAi => 'शेती सहाय्य';
+
+  @override
+  String get navCommunity => 'समुदाय';
+
+  @override
+  String get navProfile => 'प्रोफाइल';
+
+  @override
+  String greeting(String name) {
+    return 'नमस्कार, $name';
+  }
+
+  @override
+  String get weatherCardTitle => 'आजचे हवामान';
+
+  @override
+  String get weatherNotConfigured => 'हवामान सेवा अद्याप कॉन्फिगर केलेली नाही';
+
+  @override
+  String get weatherNotConfiguredDesc =>
+      'सर्व्हरवरील हवामान सेवा सुरू केल्यानंतर थेट अंदाज उपलब्ध होईल.';
+
+  @override
+  String get marketHighlights => 'आजचे प्रमुख बाजारभाव';
+
+  @override
+  String get seeAll => 'सर्व पहा';
+
+  @override
+  String get latestUpdates => 'ताज्या कृषी बातम्या';
+
+  @override
+  String get quickActions => 'झटपट सेवा';
+
+  @override
+  String get actionMarket => 'बाजारभाव';
+
+  @override
+  String get actionAi => 'कृषी सहाय्य';
+
+  @override
+  String get actionPolls => 'मतदान';
+
+  @override
+  String get actionFundraising => 'मदत निधी';
+
+  @override
+  String get filterCrop => 'पीक';
+
+  @override
+  String get filterDistrict => 'जिल्हा';
+
+  @override
+  String get filterTaluka => 'तालुका';
+
+  @override
+  String get allFilter => 'सर्व';
+
+  @override
+  String priceRange(String min, String max) {
+    return 'दर पल्ला: ₹$min - ₹$max';
+  }
+
+  @override
+  String get perQuintal => 'प्रति क्विंटल';
+
+  @override
+  String get verifiedBadge => 'पडताळलेले';
+
+  @override
+  String get priceHistory7d => '७ दिवस';
+
+  @override
+  String get priceHistory30d => '३० दिवस';
+
+  @override
+  String get priceTrend => 'दर कल तक्ता';
+
+  @override
+  String get searchUpdates => 'बातम्या किंवा सल्ला शोधा...';
+
+  @override
+  String get urgentBadge => 'तातडीचे';
+
+  @override
+  String get aiNewChat => 'नवीन चर्चा';
+
+  @override
+  String get aiConversations => 'मागील चर्चा';
+
+  @override
+  String get aiRename => 'नाव बदला';
+
+  @override
+  String get aiDelete => 'हटवा';
+
+  @override
+  String get aiAskHint => 'तुमचा शेतीविषयक प्रश्न विचारा...';
+
+  @override
+  String get aiSend => 'पाठवा';
+
+  @override
+  String get aiNotConfiguredTitle => 'शेती सल्ला सेवा अद्याप सुरू नाही';
+
+  @override
+  String get aiNotConfiguredDesc =>
+      'सर्व्हरवरील सेवा सुरू केल्यानंतर पीक सल्ला उपलब्ध होईल.';
+
+  @override
+  String get aiStarterSoybean =>
+      'सोयाबीनवरील चक्री भुंग्यासाठी काय फवारणी करावी?';
+
+  @override
+  String get aiStarterMarket => 'राहुरी आणि अहमदनगर आजचा बाजारभाव सांगा.';
+
+  @override
+  String get pollsTitle => 'शेतकरी मतदान';
+
+  @override
+  String get pollsSubtitle => 'शेती व बाजार धोरणांवर तुमचे मत नोंदवा.';
+
+  @override
+  String get voteButton => 'मत नोंदवा';
+
+  @override
+  String get votedBadge => 'मतदान झाले';
+
+  @override
+  String get pollClosed => 'मतदान बंद';
+
+  @override
+  String totalVotes(int count) {
+    return '$count मते';
+  }
+
+  @override
+  String daysLeft(int days) {
+    return '$days दिवस बाकी';
+  }
+
+  @override
+  String get fundraisingTitle => 'शेतकरी मदत निधी';
+
+  @override
+  String get fundraisingSubtitle =>
+      'संकटातील शेतकरी बांधवांना थेट पारदर्शक मदत.';
+
+  @override
+  String raisedOfGoal(String raised, String goal) {
+    return '₹$raised जमा / ध्येय ₹$goal';
+  }
+
+  @override
+  String contributorsCount(int count) {
+    return '$count योगदानकर्ते';
+  }
+
+  @override
+  String get contributeNow => 'मदत करा';
+
+  @override
+  String get amountRupees => 'रक्कम (₹)';
+
+  @override
+  String get paymentMethod => 'पेमेंट पद्धत';
+
+  @override
+  String get receiptTitle => 'मदत पावती';
+
+  @override
+  String receiptCode(String code) {
+    return 'पावती क्रमांक: $code';
+  }
+
+  @override
+  String get statusSuccess => 'यशस्वी';
+
+  @override
+  String get statusPending => 'प्रलंबित';
+
+  @override
+  String get statusFailed => 'अयशस्वी';
+
+  @override
+  String get profileTitle => 'माझी माहिती';
+
+  @override
+  String get editProfile => 'माहिती संपादित करा';
+
+  @override
+  String get saveChanges => 'बदल जतन करा';
+
+  @override
+  String get settingsSection => 'अ‍ॅप सेटिंग्ज';
+
+  @override
+  String get languageSetting => 'भाषा';
+
+  @override
+  String get reducedMotionSetting => 'कमी हालचाल';
+
+  @override
+  String get reducedMotionDesc =>
+      'स्लाइड आणि मोठे मोशन बंद करून साधा वेगवान अनुभव घ्या.';
+
+  @override
+  String get notificationsTitle => 'सूचना';
+
+  @override
+  String get markAllRead => 'सर्व वाचलेले चिन्हांकित करा';
+
+  @override
+  String get logoutAction => 'लॉगआउट करा';
+
+  @override
+  String get emptyTitle => 'माहिती उपलब्ध नाही';
+
+  @override
+  String get emptyDesc => 'सध्या या विभागात दाखवण्यासाठी कोणतीही नोंद नाही.';
+
+  @override
+  String get offlineTitle => 'इंटरनेट कनेक्शन नाही';
+
+  @override
+  String get offlineDesc => 'कृपया नेटवर्क तपासा आणि पुन्हा प्रयत्न करा.';
+
+  @override
+  String get errorGeneric =>
+      'माहिती लोड करताना अडचण आली. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get retryAction => 'पुन्हा प्रयत्न करा';
+
+  @override
+  String get loadMore => 'अधिक पहा';
+
+  @override
+  String get loadingMore => 'लोड होत आहे...';
+
+  @override
+  String get cancelAction => 'रद्द करा';
+
+  @override
+  String get doneAction => 'पूर्ण झाले';
+
+  @override
+  String get aiDisclaimer =>
+      'टीप: कीटकनाशकांचे प्रमाण व पीक सल्ला स्थानिक कृषी अधिकाऱ्यांकडून नक्की तपासा.';
+
+  @override
+  String get aiDeleteConfirmTitle => 'चर्चा हटवायची का?';
+
+  @override
+  String get aiDeleteConfirmBody =>
+      'ही चर्चा आणि त्यातील सर्व संदेश कायमचे हटवले जातील.';
+
+  @override
+  String get farmAiEntryTitle => 'शेतीविषयक सहाय्यकाला विचारा';
+
+  @override
+  String get farmAiEntrySubtitle =>
+      'रोग, खते आणि बाजारभावाबद्दल झटपट कृषी मार्गदर्शन';
+
+  @override
+  String get reviewContribution => 'मदतीचे पुनरावलोकन करा';
+
+  @override
+  String get confirmAndPay => 'पुष्टी करा व पेमेंट करा';
+
+  @override
+  String get editAmount => 'रक्कम बदला';
+
+  @override
+  String get paymentNotConfiguredTitle => 'पेमेंट गेटवे कॉन्फिगर केलेले नाही';
+
+  @override
+  String get paymentNotConfiguredDesc =>
+      'प्रत्यक्ष योगदान स्वीकारण्यासाठी सर्व्हरवर सुरक्षित पेमेंट सेवा सुरू करा.';
+
+  @override
+  String get unreadBadge => 'नवीन';
+
+  @override
+  String get notFoundTitle => 'हे पृष्ठ सापडले नाही';
+
+  @override
+  String get notFoundDescription => 'तुम्ही मागितलेले पृष्ठ उपलब्ध नाही.';
+
+  @override
+  String get goHome => 'मुख्यपृष्ठावर जा';
+}

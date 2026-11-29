@@ -1,5 +1,5 @@
-use sqlx::postgres::PgPoolOptions;
 use anyhow::Result;
+use sqlx::postgres::PgPoolOptions;
 
 pub async fn create_pool(database_url: &str) -> Result<sqlx::PgPool> {
     let pool = PgPoolOptions::new()

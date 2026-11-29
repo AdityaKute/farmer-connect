@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Allow cleartext HTTP to local emulator host 10.0.2.2 during debug builds only -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

@@ -1,0 +1,45 @@
+name: farmer_connect
+description: Farmer Connect — agricultural intelligence and community platform for Maharashtra farmers.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: 1.11.1
+  cupertino_ui: 1.1.7
+  go_router: 14.8.1
+  dio: 5.11.1
+  flutter_secure_storage: 9.2.4
+  intl: 0.20.3
+  cached_network_image: 3.4.1
+  fl_chart: 0.69.2
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_lints: 5.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/icons/
+  fonts:
+    - family: Hind
+      fonts:
+        - asset: assets/fonts/Hind-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Hind-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Hind-Bold.ttf
+          weight: 700
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Variable.ttf

@@ -1,19 +1,29 @@
-export type BackendRole = 'FARMER' | 'SHETSAHAKARI' | 'ADMIN'
-export type AppRole = 'farmer' | 'agent' | 'admin'
+export type BackendRole = 'FARMER' | 'ADMIN'
+export type AppRole = 'farmer' | 'admin'
 
 export interface AuthUser {
+  id?: string
   name: string
   mobile: string
-  role: BackendRole
+  role: BackendRole | string
+  district?: string
+  taluka?: string
+  village?: string
+  crops?: string
+  landAcres?: number
+  land_acres?: number
+  irrigation?: string
 }
 
 export interface LoginResult extends AuthUser {
   token: string
+  refreshToken?: string
+  isNewUser?: boolean
 }
 
 export function normalizeRole(role: BackendRole | string): AppRole | null {
-  if (role === 'FARMER') return 'farmer'
-  if (role === 'SHETSAHAKARI' || role === 'AGENT') return 'agent'
-  if (role === 'ADMIN') return 'admin'
+  const upper = String(role || '').toUpperCase()
+  if (upper === 'FARMER') return 'farmer'
+  if (upper === 'ADMIN') return 'admin'
   return null
 }
